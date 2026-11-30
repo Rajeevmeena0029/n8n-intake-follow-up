@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Document intake · Workflow demo</title>
+  <style>
+:root{color-scheme:light;--ink:#172c28;--deep:#194e40;--muted:#4d605a;--line:#cbd5cd;--paper:#faf9f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Inter",Arial,sans-serif}
+main{width:min(1040px,100%);margin:auto;padding:28px 38px 38px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:17px;font-size:.92rem}
+nav span{font-weight:650}
+a{color:var(--deep);text-underline-offset:4px}
+header{padding:34px 0 26px}
+h1{font:normal clamp(2.8rem,7vw,4.9rem)/1 "STIX Two Text",Georgia,serif;letter-spacing:-.055em;margin:0 0 13px}
+header p{max-width:620px;color:var(--muted);margin:0;font-size:1.02rem}
+.workspace{display:grid;grid-template-columns:1.08fr 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:white}
+section{padding:clamp(20px,3.5vw,35px);min-width:0}
+.result{background:#edf3ed;border-left:1px solid var(--line)}
+h2{font-size:1.27rem;letter-spacing:-.025em;margin:0 0 18px}
+label{display:block;font-size:.86rem;font-weight:650;margin:0 0 5px}
+select,textarea,input[type=date]{font:inherit;color:var(--ink);background:white;border:1px solid #97a79e;border-radius:6px;padding:9px 11px;width:100%;max-width:100%}
+textarea{resize:vertical;min-height:98px}
+.message-head{margin:17px 0 12px}
+.message-head strong,.message-head span{display:block}
+.message-head span{color:var(--muted);font-size:.83rem}
+.check{display:flex;align-items:center;gap:7px;font-weight:400;margin:8px 0 19px}
+input[type=checkbox]{accent-color:var(--deep);width:16px;height:16px}
+button{font:600 .91rem/1.3 "Inter",Arial,sans-serif;border:1px solid var(--deep);border-radius:6px;color:var(--deep);background:white;padding:11px 14px;cursor:pointer}
+button.primary{background:var(--deep);color:white}
+button:hover{filter:brightness(.94)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ae662f;outline-offset:3px}
+.status{font:normal 1.85rem/1.15 "STIX Two Text",Georgia,serif;color:var(--deep)}
+.status.hold{color:#78501d}
+#reason{margin:8px 0 18px;color:var(--muted);min-height:1.5em}
+dl{margin:0 0 20px}
+dl div{border-top:1px solid #bfccc1;padding:9px 0;display:grid;grid-template-columns:clamp(75px,11vw,110px) 1fr;gap:6px}
+dt{color:var(--muted);font-size:.88rem}dd{margin:0;font-weight:600}
+.approval{display:flex;flex-wrap:wrap;gap:8px}.approval input{flex:1;min-width:140px}
+footer{font-size:.86rem;margin-top:16px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:690px){main{padding:20px 17px 30px}.workspace{grid-template-columns:1fr}.result{border-left:0;border-top:1px solid var(--line)}header{padding:28px 0 21px}}
+
+</style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Project files"><span>n8n workflow demo</span><a href="data:application/json;base64,ewogICJuYW1lIjogIkludGFrZSBmb2xsb3ctdXAgLSBzYW1wbGUgcmVxdWVzdHMiLAogICJhY3RpdmUiOiBmYWxzZSwKICAic2V0dGluZ3MiOiB7CiAgICAiZXhlY3V0aW9uT3JkZXIiOiAidjEiLAogICAgInNhdmVEYXRhRXJyb3JFeGVjdXRpb24iOiAibm9uZSIsCiAgICAic2F2ZURhdGFTdWNjZXNzRXhlY3V0aW9uIjogIm5vbmUiLAogICAgInNhdmVNYW51YWxFeGVjdXRpb25zIjogZmFsc2UKICB9LAogICJub2RlcyI6IFsKICAgIHsKICAgICAgImlkIjogImMxMjFmM2E5LWEzNzAtNGU1Yy05YjI4LTc0ZWE0YjcyNzkwMSIsCiAgICAgICJuYW1lIjogIlJ1biBzYW1wbGVzIiwKICAgICAgInR5cGUiOiAibjhuLW5vZGVzLWJhc2UubWFudWFsVHJpZ2dlciIsCiAgICAgICJ0eXBlVmVyc2lvbiI6IDEsCiAgICAgICJwb3NpdGlvbiI6IFsKICAgICAgICAwLAogICAgICAgIDAKICAgICAgXSwKICAgICAgInBhcmFtZXRlcnMiOiB7fQogICAgfSwKICAgIHsKICAgICAgImlkIjogIjEyNDI2Y2MzLWYxNTAtNDNiMC05OWVkLThkZWQ3NmJiZDNjYSIsCiAgICAgICJuYW1lIjogIkxvYWQgZmljdGlvbmFsIHJlcXVlc3RzIiwKICAgICAgInR5cGUiOiAibjhuLW5vZGVzLWJhc2UuY29kZSIsCiAgICAgICJ0eXBlVmVyc2lvbiI6IDIsCiAgICAgICJwb3NpdGlvbiI6IFsKICAgICAgICAyNDAsCiAgICAgICAgMAogICAgICBdLAogICAgICAicGFyYW1ldGVycyI6IHsKICAgICAgICAibW9kZSI6ICJydW5PbmNlRm9yQWxsSXRlbXMiLAogICAgICAgICJsYW5ndWFnZSI6ICJqYXZhU2NyaXB0IiwKICAgICAgICAianNDb2RlIjogImNvbnN0IHJlcXVlc3RzID0gW1xuICB7XG4gICAgXCJpZFwiOiBcIlJFUS0xMDFcIixcbiAgICBcInN1YmplY3RcIjogXCJEcmFmdCByZXZpZXcgd2l0aCBhIGRhdGVcIixcbiAgICBcInJlY2VpdmVkRGF0ZVwiOiBcIjIwMjctMDMtMDFcIixcbiAgICBcImJvZHlcIjogXCJQbGVhc2UgcmV2aWV3IHRoZSBhdHRhY2hlZCBkcmFmdCBhbmQgZm9sbG93IHVwIG9uIE1hcmNoIDEyLCAyMDI3LlwiLFxuICAgIFwiYXR0YWNobWVudHNcIjogW1xuICAgICAgXCJzYW1wbGUtZHJhZnQudHh0XCJcbiAgICBdXG4gIH0sXG4gIHtcbiAgICBcImlkXCI6IFwiUkVRLTEwMlwiLFxuICAgIFwic3ViamVjdFwiOiBcIkRyYWZ0IHJldmlldyB3aXRoIGFuIHVuY2xlYXIgZGF0ZVwiLFxuICAgIFwicmVjZWl2ZWREYXRlXCI6IFwiMjAyNy0wMy0wMVwiLFxuICAgIFwiYm9keVwiOiBcIlBsZWFzZSByZXZpZXcgdGhlIGF0dGFjaGVkIGRyYWZ0IHNvbWV0aW1lIG5leHQgd2Vlay5cIixcbiAgICBcImF0dGFjaG1lbnRzXCI6IFtcbiAgICAgIFwic2FtcGxlLWRyYWZ0LnR4dFwiXG4gICAgXVxuICB9LFxuICB7XG4gICAgXCJpZFwiOiBcIlJFUS0xMDNcIixcbiAgICBcInN1YmplY3RcIjogXCJEcmFmdCBtaXNzaW5nIGZyb20gdGhlIGVtYWlsXCIsXG4gICAgXCJyZWNlaXZlZERhdGVcIjogXCIyMDI3LTAzLTAxXCIsXG4gICAgXCJib2R5XCI6IFwiRm9sbG93LXVwOiAyMDI3LTAzLTEyXCIsXG4gICAgXCJhdHRhY2htZW50c1wiOiBbXVxuICB9XG5dO1xucmV0dXJuIHJlcXVlc3RzLm1hcChqc29uID0+ICh7IGpzb24gfSkpOyIKICAgICAgfQogICAgfSwKICAgIHsKICAgICAgImlkIjogIjE1ZmExZjhjLTZmYjAtNGU1Mi1iOTdjLWEyZTIxY2IwOTFlZiIsCiAgICAgICJuYW1lIjogIkV2YWx1YXRlIGZvbGxvdy11cCIsCiAgICAgICJ0eXBlIjogIm44bi1ub2Rlcy1iYXNlLmNvZGUiLAogICAgICAidHlwZVZlcnNpb24iOiAyLAogICAgICAicG9zaXRpb24iOiBbCiAgICAgICAgNDgwLAogICAgICAgIDAKICAgICAgXSwKICAgICAgInBhcmFtZXRlcnMiOiB7CiAgICAgICAgIm1vZGUiOiAicnVuT25jZUZvckFsbEl0ZW1zIiwKICAgICAgICAibGFuZ3VhZ2UiOiAiamF2YVNjcmlwdCIsCiAgICAgICAgImpzQ29kZSI6ICIvKiBUaGlzIGZpbGUgaXMgYWxzbyBlbWJlZGRlZCBpbiB0aGUgdHdvIG44biBDb2RlIG5vZGVzIGJ5IHNjcmlwdHMvd29ya2Zsb3dzLmNqcy4gKi9cbmNvbnN0IEludGFrZSA9ICgoKSA9PiB7XG4gIGNvbnN0IG1vbnRocyA9ICdKYW51YXJ5IEZlYnJ1YXJ5IE1hcmNoIEFwcmlsIE1heSBKdW5lIEp1bHkgQXVndXN0IFNlcHRlbWJlciBPY3RvYmVyIE5vdmVtYmVyIERlY2VtYmVyJy5zcGxpdCgnICcpO1xuICBjb25zdCBvd25lciA9ICdEb2N1bWVudCByZXZpZXdlcic7XG5cbiAgZnVuY3Rpb24gaXNvRGF0ZSh2YWx1ZSkge1xuICAgIGlmICh0eXBlb2YgdmFsdWUgIT09ICdzdHJpbmcnIHx8ICEvXig/OjE5fDIwKVxcZHsyfS1cXGR7Mn0tXFxkezJ9JC8udGVzdCh2YWx1ZSkpIHJldHVybiBudWxsO1xuICAgIGNvbnN0IGRhdGUgPSBuZXcgRGF0ZSh2YWx1ZSArICdUMTI6MDA6MDBaJyk7XG4gICAgaWYgKE51bWJlci5pc05hTihkYXRlLmdldFRpbWUoKSkgfHwgZGF0ZS50b0lTT1N0cmluZygpLnNsaWNlKDAsIDEwKSAhPT0gdmFsdWUpIHJldHVybiBudWxsO1xuICAgIHJldHVybiB2YWx1ZTtcbiAgfVxuXG4gIGZ1bmN0aW9uIHBhcnNlRGF0ZSh0ZXh0KSB7XG4gICAgY29uc3QgaXNvID0gaXNvRGF0ZSh0ZXh0KTtcbiAgICBpZiAoaXNvKSByZXR1cm4gaXNvO1xuICAgIGNvbnN0IHJlc3VsdCA9IC9eKFtBLVphLXpdKykgKFxcZHsxLDJ9KSwgKFxcZHs0fSkkLy5leGVjKHRleHQpO1xuICAgIGlmICghcmVzdWx0KSByZXR1cm4gbnVsbDtcbiAgICBjb25zdCBtb250aCA9IG1vbnRocy5maW5kSW5kZXgobmFtZSA9PiBuYW1lLnRvTG93ZXJDYXNlKCkgPT09IHJlc3VsdFsxXS50b0xvd2VyQ2FzZSgpKTtcbiAgICBpZiAobW9udGggPCAwKSByZXR1cm4gbnVsbDtcbiAgICByZXR1cm4gaXNvRGF0ZShyZXN1bHRbM10gKyAnLScgKyBTdHJpbmcobW9udGggKyAxKS5wYWRTdGFydCgyLCAnMCcpICsgJy0nICsgcmVzdWx0WzJdLnBhZFN0YXJ0KDIsICcwJykpO1xuICB9XG5cbiAgZnVuY3Rpb24gcmVxdWVzdGVkRGF0ZShib2R5KSB7XG4gICAgY29uc3QgaW5zdHJ1Y3Rpb24gPSBib2R5LnRyaW0oKS5yZXBsYWNlKC9cXHMrL2csICcgJyk7XG4gICAgLy8gTWF0Y2ggdGhlIGVudGlyZSBpbnN0cnVjdGlvbiBzbyBxdW90ZWQsIG5lZ2F0ZWQgYW5kIGNvbmZsaWN0aW5nIHJlcXVlc3RzIGdvIHRvIHJldmlldy5cbiAgICBjb25zdCBmb3JtYXRzID0gW1xuICAgICAgL15mb2xsb3ctdXA6XFxzKihcXGR7NH0tXFxkezJ9LVxcZHsyfSlcXC4/JC9pLFxuICAgICAgL14oPzpwbGVhc2UgKT9mb2xsb3cgdXAgb24gKC4rPylcXC4/JC9pLFxuICAgICAgL15wbGVhc2UgcmV2aWV3IHRoZSBhdHRhY2hlZCAoPzpkcmFmdHxkb2N1bWVudCkgYW5kIGZvbGxvdyB1cCBvbiAoLis/KVxcLj8kL2ksXG4gICAgICAvXnBsZWFzZSByZXZpZXcgdGhlIGF0dGFjaGVkICg/OmRyYWZ0fGRvY3VtZW50KVxcLiBzZXQgYSBmb2xsb3ctdXAgcmVtaW5kZXIgZm9yICguKz8pXFwuPyQvaSxcbiAgICBdO1xuICAgIGZvciAoY29uc3QgZm9ybWF0IG9mIGZvcm1hdHMpIHtcbiAgICAgIGNvbnN0IG1hdGNoID0gZm9ybWF0LmV4ZWMoaW5zdHJ1Y3Rpb24pO1xuICAgICAgaWYgKG1hdGNoKSByZXR1cm4gcGFyc2VEYXRlKG1hdGNoWzFdKTtcbiAgICB9XG4gICAgcmV0dXJuIG51bGw7XG4gIH1cblxuICBmdW5jdGlvbiByb3V0ZShyZXF1ZXN0KSB7XG4gICAgaWYgKCFyZXF1ZXN0IHx8IHR5cGVvZiByZXF1ZXN0LmlkICE9PSAnc3RyaW5nJyB8fCAhL15bQS1aYS16MC05Xy1dezEsMTAwfSQvLnRlc3QocmVxdWVzdC5pZCkpIHtcbiAgICAgIHRocm93IG5ldyBFcnJvcignQSBzdGFibGUgcmVxdWVzdCBJRCBpcyByZXF1aXJlZC4nKTtcbiAgICB9XG4gICAgY29uc3QgYmFzZSA9IHsgaWQ6IHJlcXVlc3QuaWQsIG93bmVyLCBkdWVEYXRlOiBudWxsIH07XG4gICAgY29uc3QgaG9sZCA9IHJlYXNvbiA9PiAoeyAuLi5iYXNlLCBzdGF0dXM6ICduZWVkc19yZXZpZXcnLCByZWFzb24gfSk7XG4gICAgaWYgKCFBcnJheS5pc0FycmF5KHJlcXVlc3QuYXR0YWNobWVudHMpIHx8ICFyZXF1ZXN0LmF0dGFjaG1lbnRzLmxlbmd0aCkgcmV0dXJuIGhvbGQoJ0FkZCB0aGUgcmV2aWV3IGRvY3VtZW50LicpO1xuICAgIGlmICh0eXBlb2YgcmVxdWVzdC5ib2R5ICE9PSAnc3RyaW5nJykgcmV0dXJuIGhvbGQoJ0NvbmZpcm0gYSBmb2xsb3ctdXAgZGF0ZS4nKTtcbiAgICBpZiAoIWlzb0RhdGUocmVxdWVzdC5yZWNlaXZlZERhdGUpKSByZXR1cm4gaG9sZCgnQ2hlY2sgdGhlIHJlY2VpdmVkIGRhdGUuJyk7XG4gICAgY29uc3QgYXBwcm92ZWQgPSByZXF1ZXN0LmNvbmZpcm1lZERhdGUgIT0gbnVsbCAmJiByZXF1ZXN0LmNvbmZpcm1lZERhdGUgIT09ICcnO1xuICAgIGNvbnN0IGR1ZURhdGUgPSBhcHByb3ZlZCA/IGlzb0RhdGUocmVxdWVzdC5jb25maXJtZWREYXRlKSA6IHJlcXVlc3RlZERhdGUocmVxdWVzdC5ib2R5KTtcbiAgICBpZiAoIWR1ZURhdGUpIHJldHVybiBob2xkKGFwcHJvdmVkID8gJ0VudGVyIGEgdmFsaWQgY29uZmlybWVkIGRhdGUgaW4gWVlZWS1NTS1ERCBmb3JtYXQuJyA6ICdDb25maXJtIGEgc2luZ2xlLCBleHBsaWNpdCBmb2xsb3ctdXAgZGF0ZS4nKTtcbiAgICBpZiAoZHVlRGF0ZSA8IHJlcXVlc3QucmVjZWl2ZWREYXRlKSByZXR1cm4gaG9sZCgnVGhlIGZvbGxvdy11cCBwcmVjZWRlcyB0aGUgcmVxdWVzdC4gQ29uZmlybSBhIGxhdGVyIGRhdGUuJyk7XG4gICAgcmV0dXJuIHsgLi4uYmFzZSwgc3RhdHVzOiAncmVhZHknLCBkdWVEYXRlLCByZWFzb246IGFwcHJvdmVkID8gJ0RhdGUgY29uZmlybWVkIGJ5IGEgcmV2aWV3ZXIuJyA6ICdFeHBsaWNpdCBkYXRlIGluIHRoZSByZXF1ZXN0LicgfTtcbiAgfVxuXG4gIGZ1bmN0aW9uIG5leHREYXRlKHZhbHVlKSB7XG4gICAgY29uc3QgZGF0ZSA9IG5ldyBEYXRlKHZhbHVlICsgJ1QxMjowMDowMFonKTtcbiAgICBkYXRlLnNldFVUQ0RhdGUoZGF0ZS5nZXRVVENEYXRlKCkgKyAxKTtcbiAgICByZXR1cm4gZGF0ZS50b0lTT1N0cmluZygpLnNsaWNlKDAsIDEwKTtcbiAgfVxuXG4gIGZ1bmN0aW9uIGNhbGVuZGFyRmlsZShkZWNpc2lvbiwgbm93ID0gbmV3IERhdGUoKSkge1xuICAgIGlmIChkZWNpc2lvbi5zdGF0dXMgIT09ICdyZWFkeScgfHwgIWlzb0RhdGUoZGVjaXNpb24uZHVlRGF0ZSkgfHwgIS9eW0EtWmEtejAtOV8tXXsxLDEwMH0kLy50ZXN0KGRlY2lzaW9uLmlkKSkge1xuICAgICAgdGhyb3cgbmV3IEVycm9yKCdBIGNvbmZpcm1lZCByZXF1ZXN0IGlzIHJlcXVpcmVkIHRvIGV4cG9ydCBhIHJlbWluZGVyLicpO1xuICAgIH1cbiAgICBjb25zdCBzdGFtcCA9IG5vdy50b0lTT1N0cmluZygpLnJlcGxhY2UoL1stOl0vZywgJycpLnJlcGxhY2UoL1xcLlxcZHszfS8sICcnKTtcbiAgICBjb25zdCBkYXkgPSBkZWNpc2lvbi5kdWVEYXRlLnJlcGxhY2UoLy0vZywgJycpO1xuICAgIGNvbnN0IGVuZCA9IG5leHREYXRlKGRlY2lzaW9uLmR1ZURhdGUpLnJlcGxhY2UoLy0vZywgJycpO1xuICAgIC8vIEZvbGQgbG9uZyBjb250ZW50IGxpbmVzIGF0IDc1IG9jdGV0cy4gRXZlcnkgZ2VuZXJhdGVkIGxpbmUgaXMgQVNDSUkuXG4gICAgY29uc3QgbGluZXMgPSBbJ0JFR0lOOlZDQUxFTkRBUicsICdWRVJTSU9OOjIuMCcsICdQUk9ESUQ6LS8vSW50YWtlIEZvbGxvdy11cC8vRU4nLCAnQ0FMU0NBTEU6R1JFR09SSUFOJyxcbiAgICAgICdCRUdJTjpWRVZFTlQnLCAnVUlEOicgKyBkZWNpc2lvbi5pZCArICdAaW50YWtlLmV4YW1wbGUnLCAnRFRTVEFNUDonICsgc3RhbXAsICdEVFNUQVJUO1ZBTFVFPURBVEU6JyArIGRheSxcbiAgICAgICdEVEVORDtWQUxVRT1EQVRFOicgKyBlbmQsICdTVU1NQVJZOkRvY3VtZW50IHJldmlldyBmb2xsb3ctdXAnLCAnQkVHSU46VkFMQVJNJywgJ0FDVElPTjpESVNQTEFZJyxcbiAgICAgICdERVNDUklQVElPTjpEb2N1bWVudCByZXZpZXcgZm9sbG93LXVwJywgJ1RSSUdHRVI6UFQwTScsICdFTkQ6VkFMQVJNJywgJ0VORDpWRVZFTlQnLCAnRU5EOlZDQUxFTkRBUiddO1xuICAgIHJldHVybiBsaW5lcy5tYXAobGluZSA9PiBsaW5lLmxlbmd0aCA8PSA3NSA/IGxpbmUgOiBsaW5lLnNsaWNlKDAsIDc1KSArICdcXHJcXG4gJyArIGxpbmUuc2xpY2UoNzUpKS5qb2luKCdcXHJcXG4nKSArICdcXHJcXG4nO1xuICB9XG5cbiAgcmV0dXJuIHsgaXNvRGF0ZSwgcm91dGUsIGNhbGVuZGFyRmlsZSB9O1xufSkoKTtcbnJldHVybiAkaW5wdXQuYWxsKCkubWFwKChpdGVtLCBpbmRleCkgPT4gKHsganNvbjogSW50YWtlLnJvdXRlKGl0ZW0uanNvbiksIHBhaXJlZEl0ZW06IHsgaXRlbTogaW5kZXggfSB9KSk7IgogICAgICB9CiAgICB9CiAgXSwKICAiY29ubmVjdGlvbnMiOiB7CiAgICAiUnVuIHNhbXBsZXMiOiB7CiAgICAgICJtYWluIjogWwogICAgICAgIFsKICAgICAgICAgIHsKICAgICAgICAgICAgIm5vZGUiOiAiTG9hZCBmaWN0aW9uYWwgcmVxdWVzdHMiLAogICAgICAgICAgICAidHlwZSI6ICJtYWluIiwKICAgICAgICAgICAgImluZGV4IjogMAogICAgICAgICAgfQogICAgICAgIF0KICAgICAgXQogICAgfSwKICAgICJMb2FkIGZpY3Rpb25hbCByZXF1ZXN0cyI6IHsKICAgICAgIm1haW4iOiBbCiAgICAgICAgWwogICAgICAgICAgewogICAgICAgICAgICAibm9kZSI6ICJFdmFsdWF0ZSBmb2xsb3ctdXAiLAogICAgICAgICAgICAidHlwZSI6ICJtYWluIiwKICAgICAgICAgICAgImluZGV4IjogMAogICAgICAgICAgfQogICAgICAgIF0KICAgICAgXQogICAgfQogIH0KfQo=" download="demo.json">Download workflow JSON ↓</a></nav>
+    <header><h1>Document intake</h1><p>Try a fictional review request, check the routing decision, and download a calendar reminder when the date is clear.</p></header>
+    <div class="workspace">
+      <section aria-labelledby="input-heading">
+        <h2 id="input-heading">Intake email</h2>
+        <label for="example">Sample request</label>
+        <select id="example"><option value="0">Explicit follow-up date</option><option value="1">Unclear follow-up date</option><option value="2">Missing attachment</option></select>
+        <div class="message-head"><strong id="subject"></strong><span id="received"></span></div>
+        <label for="message">Message</label><textarea id="message" rows="4" spellcheck="false"></textarea>
+        <label class="check"><input id="attached" type="checkbox"> Include sample-draft.txt</label>
+        <button class="primary" id="run" type="button">Run workflow</button>
+      </section>
+      <section class="result" aria-labelledby="output-heading">
+        <h2 id="output-heading">Routing decision</h2>
+        <div role="status" aria-live="polite"><div id="status" class="status"></div><p id="reason"></p></div>
+        <dl><div><dt>Request</dt><dd id="request-id"></dd></div><div><dt>Assigned to</dt><dd id="owner"></dd></div><div><dt>Follow-up</dt><dd id="due"></dd></div></dl>
+        <div id="review" hidden>
+          <label for="confirmed">Reviewer-confirmed date</label>
+          <div class="approval"><input id="confirmed" type="date"><button id="approve" type="button">Confirm date</button></div>
+        </div>
+        <button class="primary" id="download" type="button" hidden>Download calendar reminder ↓</button>
+      </section>
+    </div>
+    <footer>Runs locally with fictional data. The optional Google Workspace integration files attachments in Drive and writes approved reminders to Calendar.</footer>
+  </main>
+<script>
+/* This file is also embedded in the two n8n Code nodes by scripts/workflows.cjs. */
+const Intake = (() => {
+  const months = 'January February March April May June July August September October November December'.split(' ');
+  const owner = 'Document reviewer';
+
+  function isoDate(value) {
+    if (typeof value !== 'string' || !/^(?:19|20)\d{2}-\d{2}-\d{2}$/.test(value)) return null;
+    const date = new Date(value + 'T12:00:00Z');
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
+    return value;
+  }
+
+  function parseDate(text) {
+    const iso = isoDate(text);
+    if (iso) return iso;
+    const result = /^([A-Za-z]+) (\d{1,2}), (\d{4})$/.exec(text);
+    if (!result) return null;
+    const month = months.findIndex(name => name.toLowerCase() === result[1].toLowerCase());
+    if (month < 0) return null;
+    return isoDate(result[3] + '-' + String(month + 1).padStart(2, '0') + '-' + result[2].padStart(2, '0'));
+  }
+
+  function requestedDate(body) {
+    const instruction = body.trim().replace(/\s+/g, ' ');
+    // Match the entire instruction so quoted, negated and conflicting requests go to review.
+    const formats = [
+      /^follow-up:\s*(\d{4}-\d{2}-\d{2})\.?$/i,
+      /^(?:please )?follow up on (.+?)\.?$/i,
+      /^please review the attached (?:draft|document) and follow up on (.+?)\.?$/i,
+      /^please review the attached (?:draft|document)\. set a follow-up reminder for (.+?)\.?$/i,
+    ];
+    for (const format of formats) {
+      const match = format.exec(instruction);
+      if (match) return parseDate(match[1]);
+    }
+    return null;
+  }
+
+  function route(request) {
+    if (!request || typeof request.id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(request.id)) {
+      throw new Error('A stable request ID is required.');
+    }
+    const base = { id: request.id, owner, dueDate: null };
+    const hold = reason => ({ ...base, status: 'needs_review', reason });
+    if (!Array.isArray(request.attachments) || !request.attachments.length) return hold('Add the review document.');
+    if (typeof request.body !== 'string') return hold('Confirm a follow-up date.');
+    if (!isoDate(request.receivedDate)) return hold('Check the received date.');
+    const approved = request.confirmedDate != null && request.confirmedDate !== '';
+    const dueDate = approved ? isoDate(request.confirmedDate) : requestedDate(request.body);
+    if (!dueDate) return hold(approved ? 'Enter a valid confirmed date in YYYY-MM-DD format.' : 'Confirm a single, explicit follow-up date.');
+    if (dueDate < request.receivedDate) return hold('The follow-up precedes the request. Confirm a later date.');
+    return { ...base, status: 'ready', dueDate, reason: approved ? 'Date confirmed by a reviewer.' : 'Explicit date in the request.' };
+  }
+
+  function nextDate(value) {
+    const date = new Date(value + 'T12:00:00Z');
+    date.setUTCDate(date.getUTCDate() + 1);
+    return date.toISOString().slice(0, 10);
+  }
+
+  function calendarFile(decision, now = new Date()) {
+    if (decision.status !== 'ready' || !isoDate(decision.dueDate) || !/^[A-Za-z0-9_-]{1,100}$/.test(decision.id)) {
+      throw new Error('A confirmed request is required to export a reminder.');
+    }
+    const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const day = decision.dueDate.replace(/-/g, '');
+    const end = nextDate(decision.dueDate).replace(/-/g, '');
+    // Fold long content lines at 75 octets. Every generated line is ASCII.
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Intake Follow-up//EN', 'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT', 'UID:' + decision.id + '@intake.example', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + day,
+      'DTEND;VALUE=DATE:' + end, 'SUMMARY:Document review follow-up', 'BEGIN:VALARM', 'ACTION:DISPLAY',
+      'DESCRIPTION:Document review follow-up', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+    return lines.map(line => line.length <= 75 ? line : line.slice(0, 75) + '\r\n ' + line.slice(75)).join('\r\n') + '\r\n';
+  }
+
+  return { isoDate, route, calendarFile };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Intake;
+
+</script>
+<script>
+const exampleRequests = [
+  { id: 'REQ-101', subject: 'Draft review with a date', receivedDate: '2027-03-01',
+    body: 'Please review the attached draft and follow up on March 12, 2027.', attachments: ['sample-draft.txt'] },
+  { id: 'REQ-102', subject: 'Draft review with an unclear date', receivedDate: '2027-03-01',
+    body: 'Please review the attached draft sometime next week.', attachments: ['sample-draft.txt'] },
+  { id: 'REQ-103', subject: 'Draft missing from the email', receivedDate: '2027-03-01',
+    body: 'Follow-up: 2027-03-12', attachments: [] },
+];
+if (typeof module !== 'undefined' && module.exports) module.exports = exampleRequests;
+
+</script>
+<script>
+'use strict';
+const field = id => document.getElementById(id);
+let currentDecision;
+function requestFromForm(confirmedDate) {
+  return { ...exampleRequests[Number(field('example').value)], body: field('message').value,
+    attachments: field('attached').checked ? ['sample-draft.txt'] : [], confirmedDate };
+}
+function show(confirmedDate) {
+  const input = requestFromForm(confirmedDate);
+  currentDecision = Intake.route(input);
+  const ready = currentDecision.status === 'ready';
+  field('status').textContent = ready ? 'Ready for calendar' : 'Needs human review';
+  field('status').classList.toggle('hold', !ready);
+  field('reason').textContent = currentDecision.reason;
+  field('request-id').textContent = input.id;
+  field('owner').textContent = currentDecision.owner;
+  field('due').textContent = currentDecision.dueDate || 'Awaiting confirmation';
+  field('download').hidden = !ready;
+  field('review').hidden = ready || !input.attachments.length;
+  field('confirmed').min = input.receivedDate;
+  field('approve').disabled = !field('confirmed').value;
+}
+function choose() {
+  const input = exampleRequests[Number(field('example').value)];
+  field('subject').textContent = input.subject;
+  field('received').textContent = 'Received ' + input.receivedDate;
+  field('message').value = input.body;
+  field('attached').checked = Boolean(input.attachments.length);
+  field('confirmed').value = '';
+  show();
+}
+function invalidate() {
+  currentDecision = null;
+  field('status').textContent = 'Ready to evaluate';
+  field('status').classList.remove('hold');
+  field('reason').textContent = 'Run the edited request to update the decision.';
+  field('due').textContent = 'Pending';
+  field('review').hidden = field('download').hidden = true;
+  field('confirmed').value = '';
+}
+field('example').addEventListener('change', choose);
+field('message').addEventListener('input', invalidate);
+field('attached').addEventListener('change', invalidate);
+field('confirmed').addEventListener('input', () => { field('approve').disabled = !field('confirmed').value; });
+field('run').addEventListener('click', () => { field('confirmed').value = ''; show(); });
+field('approve').addEventListener('click', () => {
+  if (field('confirmed').reportValidity()) show(field('confirmed').value);
+});
+field('download').addEventListener('click', () => {
+  if (!currentDecision || currentDecision.status !== 'ready') return;
+  const url = URL.createObjectURL(new Blob([Intake.calendarFile(currentDecision)], { type: 'text/calendar;charset=utf-8' }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = currentDecision.id + '-follow-up.ics';
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+choose();
+
+</script>
+</body>
+</html>

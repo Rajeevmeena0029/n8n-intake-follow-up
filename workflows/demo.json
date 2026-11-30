@@ -1,0 +1,77 @@
+{
+  "name": "Intake follow-up - sample requests",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "nodes": [
+    {
+      "id": "c121f3a9-a370-4e5c-9b28-74ea4b727901",
+      "name": "Run samples",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "12426cc3-f150-43b0-99ed-8ded76bbd3ca",
+      "name": "Load fictional requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const requests = [\n  {\n    \"id\": \"REQ-101\",\n    \"subject\": \"Draft review with a date\",\n    \"receivedDate\": \"2027-03-01\",\n    \"body\": \"Please review the attached draft and follow up on March 12, 2027.\",\n    \"attachments\": [\n      \"sample-draft.txt\"\n    ]\n  },\n  {\n    \"id\": \"REQ-102\",\n    \"subject\": \"Draft review with an unclear date\",\n    \"receivedDate\": \"2027-03-01\",\n    \"body\": \"Please review the attached draft sometime next week.\",\n    \"attachments\": [\n      \"sample-draft.txt\"\n    ]\n  },\n  {\n    \"id\": \"REQ-103\",\n    \"subject\": \"Draft missing from the email\",\n    \"receivedDate\": \"2027-03-01\",\n    \"body\": \"Follow-up: 2027-03-12\",\n    \"attachments\": []\n  }\n];\nreturn requests.map(json => ({ json }));"
+      }
+    },
+    {
+      "id": "15fa1f8c-6fb0-4e52-b97c-a2e21cb091ef",
+      "name": "Evaluate follow-up",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "/* This file is also embedded in the two n8n Code nodes by scripts/workflows.cjs. */\nconst Intake = (() => {\n  const months = 'January February March April May June July August September October November December'.split(' ');\n  const owner = 'Document reviewer';\n\n  function isoDate(value) {\n    if (typeof value !== 'string' || !/^(?:19|20)\\d{2}-\\d{2}-\\d{2}$/.test(value)) return null;\n    const date = new Date(value + 'T12:00:00Z');\n    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;\n    return value;\n  }\n\n  function parseDate(text) {\n    const iso = isoDate(text);\n    if (iso) return iso;\n    const result = /^([A-Za-z]+) (\\d{1,2}), (\\d{4})$/.exec(text);\n    if (!result) return null;\n    const month = months.findIndex(name => name.toLowerCase() === result[1].toLowerCase());\n    if (month < 0) return null;\n    return isoDate(result[3] + '-' + String(month + 1).padStart(2, '0') + '-' + result[2].padStart(2, '0'));\n  }\n\n  function requestedDate(body) {\n    const instruction = body.trim().replace(/\\s+/g, ' ');\n    // Match the entire instruction so quoted, negated and conflicting requests go to review.\n    const formats = [\n      /^follow-up:\\s*(\\d{4}-\\d{2}-\\d{2})\\.?$/i,\n      /^(?:please )?follow up on (.+?)\\.?$/i,\n      /^please review the attached (?:draft|document) and follow up on (.+?)\\.?$/i,\n      /^please review the attached (?:draft|document)\\. set a follow-up reminder for (.+?)\\.?$/i,\n    ];\n    for (const format of formats) {\n      const match = format.exec(instruction);\n      if (match) return parseDate(match[1]);\n    }\n    return null;\n  }\n\n  function route(request) {\n    if (!request || typeof request.id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(request.id)) {\n      throw new Error('A stable request ID is required.');\n    }\n    const base = { id: request.id, owner, dueDate: null };\n    const hold = reason => ({ ...base, status: 'needs_review', reason });\n    if (!Array.isArray(request.attachments) || !request.attachments.length) return hold('Add the review document.');\n    if (typeof request.body !== 'string') return hold('Confirm a follow-up date.');\n    if (!isoDate(request.receivedDate)) return hold('Check the received date.');\n    const approved = request.confirmedDate != null && request.confirmedDate !== '';\n    const dueDate = approved ? isoDate(request.confirmedDate) : requestedDate(request.body);\n    if (!dueDate) return hold(approved ? 'Enter a valid confirmed date in YYYY-MM-DD format.' : 'Confirm a single, explicit follow-up date.');\n    if (dueDate < request.receivedDate) return hold('The follow-up precedes the request. Confirm a later date.');\n    return { ...base, status: 'ready', dueDate, reason: approved ? 'Date confirmed by a reviewer.' : 'Explicit date in the request.' };\n  }\n\n  function nextDate(value) {\n    const date = new Date(value + 'T12:00:00Z');\n    date.setUTCDate(date.getUTCDate() + 1);\n    return date.toISOString().slice(0, 10);\n  }\n\n  function calendarFile(decision, now = new Date()) {\n    if (decision.status !== 'ready' || !isoDate(decision.dueDate) || !/^[A-Za-z0-9_-]{1,100}$/.test(decision.id)) {\n      throw new Error('A confirmed request is required to export a reminder.');\n    }\n    const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\\.\\d{3}/, '');\n    const day = decision.dueDate.replace(/-/g, '');\n    const end = nextDate(decision.dueDate).replace(/-/g, '');\n    // Fold long content lines at 75 octets. Every generated line is ASCII.\n    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Intake Follow-up//EN', 'CALSCALE:GREGORIAN',\n      'BEGIN:VEVENT', 'UID:' + decision.id + '@intake.example', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + day,\n      'DTEND;VALUE=DATE:' + end, 'SUMMARY:Document review follow-up', 'BEGIN:VALARM', 'ACTION:DISPLAY',\n      'DESCRIPTION:Document review follow-up', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];\n    return lines.map(line => line.length <= 75 ? line : line.slice(0, 75) + '\\r\\n ' + line.slice(75)).join('\\r\\n') + '\\r\\n';\n  }\n\n  return { isoDate, route, calendarFile };\n})();\nreturn $input.all().map((item, index) => ({ json: Intake.route(item.json), pairedItem: { item: index } }));"
+      }
+    }
+  ],
+  "connections": {
+    "Run samples": {
+      "main": [
+        [
+          {
+            "node": "Load fictional requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load fictional requests": {
+      "main": [
+        [
+          {
+            "node": "Evaluate follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

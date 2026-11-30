@@ -1,0 +1,23 @@
+[
+  {
+    "id": "REQ-101",
+    "owner": "Document reviewer",
+    "dueDate": "2027-03-12",
+    "status": "ready",
+    "reason": "Explicit date in the request."
+  },
+  {
+    "id": "REQ-102",
+    "owner": "Document reviewer",
+    "dueDate": null,
+    "status": "needs_review",
+    "reason": "Confirm a single, explicit follow-up date."
+  },
+  {
+    "id": "REQ-103",
+    "owner": "Document reviewer",
+    "dueDate": null,
+    "status": "needs_review",
+    "reason": "Add the review document."
+  }
+]
