@@ -1,0 +1,50 @@
+{
+  "n8n": "2.49.8",
+  "routing": "authenticated n8n HTTP webhook",
+  "issueTransport": "GitHub connector against the public portfolio repository",
+  "googleServices": "in-memory Gmail, Drive, Sheets and Calendar fixtures",
+  "issueNumber": 1,
+  "issueUrl": "https://github.com/Rajeevmeena0029/n8n-intake-follow-up/issues/1",
+  "steps": [
+    {
+      "step": "Receive founder email",
+      "queue": "Needs review",
+      "desk": "Investment",
+      "driveFiles": 1,
+      "events": 0,
+      "issues": 1,
+      "issueState": "open",
+      "date": null
+    },
+    {
+      "step": "Replay held request",
+      "queue": "Needs review",
+      "desk": "Investment",
+      "driveFiles": 1,
+      "events": 0,
+      "issues": 1,
+      "issueState": "open",
+      "date": null
+    },
+    {
+      "step": "Approve March 15",
+      "queue": "Scheduled",
+      "desk": "Investment",
+      "driveFiles": 1,
+      "events": 1,
+      "issues": 1,
+      "issueState": "closed",
+      "date": "2027-03-15"
+    },
+    {
+      "step": "Replay approval",
+      "queue": "Scheduled",
+      "desk": "Investment",
+      "driveFiles": 1,
+      "events": 1,
+      "issues": 1,
+      "issueState": "closed",
+      "date": "2027-03-15"
+    }
+  ]
+}

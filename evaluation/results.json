@@ -1,0 +1,217 @@
+{
+  "summary": {
+    "training": 36,
+    "holdout": 24,
+    "correct": 20,
+    "assignments": 16,
+    "correctAssignments": 15,
+    "abstentions": 8,
+    "incorrectAssignments": 1,
+    "expertCasesDeferred": 3,
+    "manualCasesCorrectlyDeferred": 5,
+    "alwaysInvestmentCorrect": 6
+  },
+  "rows": [
+    {
+      "subject": "Updated pitch deck from a founder",
+      "expected": "Investment",
+      "predicted": "Investment",
+      "evidence": [
+        "pitch",
+        "deck",
+        "founder"
+      ]
+    },
+    {
+      "subject": "Runway and traction before a seed extension",
+      "expected": "Investment",
+      "predicted": "Investment",
+      "evidence": [
+        "runway",
+        "traction",
+        "seed"
+      ]
+    },
+    {
+      "subject": "Can we discuss the startup fundraising numbers?",
+      "expected": "Investment",
+      "predicted": "Investment",
+      "evidence": [
+        "startup",
+        "fundraising"
+      ]
+    },
+    {
+      "subject": "Latest cap table before the partner call",
+      "expected": "Investment",
+      "predicted": "Investment",
+      "evidence": [
+        "cap",
+        "table"
+      ]
+    },
+    {
+      "subject": "Investor asks for a quarterly portfolio summary",
+      "expected": "Investment",
+      "predicted": "Investment",
+      "evidence": [
+        "investor",
+        "quarterly",
+        "portfolio"
+      ]
+    },
+    {
+      "subject": "A prelaunch teaser from a new entrepreneur",
+      "expected": "Investment",
+      "predicted": "Manual",
+      "evidence": []
+    },
+    {
+      "subject": "Outside counsel returned a redline",
+      "expected": "Legal",
+      "predicted": "Legal",
+      "evidence": [
+        "counsel",
+        "redline"
+      ]
+    },
+    {
+      "subject": "Please revisit the indemnity clause",
+      "expected": "Legal",
+      "predicted": "Legal",
+      "evidence": [
+        "indemnity",
+        "clause"
+      ]
+    },
+    {
+      "subject": "NDA terms before a signature",
+      "expected": "Legal",
+      "predicted": "Legal",
+      "evidence": [
+        "nda",
+        "terms",
+        "signature"
+      ]
+    },
+    {
+      "subject": "The court accepted our litigation filing",
+      "expected": "Legal",
+      "predicted": "Legal",
+      "evidence": [
+        "court",
+        "litigation",
+        "filing"
+      ]
+    },
+    {
+      "subject": "Liability wording in the revised amendment",
+      "expected": "Legal",
+      "predicted": "Legal",
+      "evidence": [
+        "liability",
+        "amendment"
+      ]
+    },
+    {
+      "subject": "Please examine these representations and warranties",
+      "expected": "Legal",
+      "predicted": "Manual",
+      "evidence": []
+    },
+    {
+      "subject": "A vendor sent the wrong invoice",
+      "expected": "Operations",
+      "predicted": "Operations",
+      "evidence": [
+        "vendor",
+        "invoice"
+      ]
+    },
+    {
+      "subject": "Receipt for an employee travel reimbursement",
+      "expected": "Operations",
+      "predicted": "Operations",
+      "evidence": [
+        "receipt",
+        "employee",
+        "travel"
+      ]
+    },
+    {
+      "subject": "Facilities team needs an inventory count",
+      "expected": "Operations",
+      "predicted": "Operations",
+      "evidence": [
+        "facilities",
+        "team",
+        "inventory"
+      ]
+    },
+    {
+      "subject": "Reconcile a timesheet with payroll",
+      "expected": "Operations",
+      "predicted": "Operations",
+      "evidence": [
+        "timesheet",
+        "payroll"
+      ]
+    },
+    {
+      "subject": "Supplier requests an onboarding checklist",
+      "expected": "Operations",
+      "predicted": "Operations",
+      "evidence": [
+        "supplier",
+        "onboarding",
+        "checklist"
+      ]
+    },
+    {
+      "subject": "Swag shipment stuck at dispatch",
+      "expected": "Operations",
+      "predicted": "Manual",
+      "evidence": []
+    },
+    {
+      "subject": "Can you check this when you have time?",
+      "expected": "Manual",
+      "predicted": "Manual",
+      "evidence": []
+    },
+    {
+      "subject": "Please see the attached draft",
+      "expected": "Manual",
+      "predicted": "Manual",
+      "evidence": []
+    },
+    {
+      "subject": "Two departments disagree on the agenda",
+      "expected": "Manual",
+      "predicted": "Manual",
+      "evidence": []
+    },
+    {
+      "subject": "Founder pitch and contract redline need separate reviews",
+      "expected": "Manual",
+      "predicted": "Manual",
+      "evidence": []
+    },
+    {
+      "subject": "Invoice from counsel for a vendor litigation filing",
+      "expected": "Manual",
+      "predicted": "Legal",
+      "evidence": [
+        "counsel",
+        "litigation",
+        "filing"
+      ]
+    },
+    {
+      "subject": "Calendar question about next Friday",
+      "expected": "Manual",
+      "predicted": "Manual",
+      "evidence": []
+    }
+  ]
+}

@@ -2,7 +2,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const examples = require('../examples.js');
 const root = path.resolve(__dirname, '..');
-const core = fs.readFileSync(path.join(root, 'intake.js'), 'utf8').split('\nif (typeof module')[0];
+const core = ['desk-model.js', 'intake.js'].map(file =>
+  fs.readFileSync(path.join(root, file), 'utf8').split('\nif (typeof module')[0]).join('\n');
 const settings = { executionOrder: 'v1', saveDataErrorExecution: 'none',
   saveDataSuccessExecution: 'none', saveManualExecutions: false };
 const manual = { id: 'c121f3a9-a370-4e5c-9b28-74ea4b727901', name: 'Run samples',

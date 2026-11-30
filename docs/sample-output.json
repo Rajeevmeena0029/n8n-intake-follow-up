@@ -3,21 +3,44 @@
     "id": "REQ-101",
     "owner": "Document reviewer",
     "dueDate": "2027-03-12",
+    "desk": null,
+    "evidence": [],
     "status": "ready",
+    "reasonCode": "explicit_date",
     "reason": "Explicit date in the request."
   },
   {
     "id": "REQ-102",
     "owner": "Document reviewer",
     "dueDate": null,
+    "desk": null,
+    "evidence": [],
     "status": "needs_review",
+    "reasonCode": "confirm_date",
     "reason": "Confirm a single, explicit follow-up date."
   },
   {
     "id": "REQ-103",
     "owner": "Document reviewer",
     "dueDate": null,
+    "desk": null,
+    "evidence": [],
     "status": "needs_review",
+    "reasonCode": "missing_document",
     "reason": "Add the review document."
+  },
+  {
+    "id": "REQ-104",
+    "owner": "Document reviewer",
+    "dueDate": null,
+    "desk": "Investment",
+    "evidence": [
+      "founder",
+      "pitch",
+      "deck"
+    ],
+    "status": "needs_review",
+    "reasonCode": "confirm_date",
+    "reason": "Confirm a single, explicit follow-up date."
   }
 ]

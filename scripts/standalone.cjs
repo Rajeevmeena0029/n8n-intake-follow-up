@@ -6,7 +6,7 @@ const checking = process.argv[2] === '--check';
 const destination = process.argv[checking ? 3 : 2];
 if (!destination) throw new Error('Pass an output filename for the standalone HTML demo.');
 
-const scripts = ['intake.js', 'examples.js', 'app.js']
+const scripts = ['desk-model.js', 'intake.js', 'review-issue.js', 'examples.js', 'app.js']
   .map(file => '<script>\n' + read(file).replace(/<\/script/gi, '<\\/script') + '\n</script>')
   .join('\n');
 const page = read('index.html')

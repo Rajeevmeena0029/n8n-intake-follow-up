@@ -1,5 +1,6 @@
 /* This file is also embedded in the two n8n Code nodes by scripts/workflows.cjs. */
 const Intake = (() => {
+  const model = typeof DeskModel !== 'undefined' ? DeskModel : require('./desk-model.js');
   const months = 'January February March April May June July August September October November December'.split(' ');
   const owner = 'Document reviewer';
 
@@ -40,16 +41,17 @@ const Intake = (() => {
     if (!request || typeof request.id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(request.id)) {
       throw new Error('A stable request ID is required.');
     }
-    const base = { id: request.id, owner, dueDate: null };
-    const hold = reason => ({ ...base, status: 'needs_review', reason });
-    if (!Array.isArray(request.attachments) || !request.attachments.length) return hold('Add the review document.');
-    if (typeof request.body !== 'string') return hold('Confirm a follow-up date.');
-    if (!isoDate(request.receivedDate)) return hold('Check the received date.');
+    const base = { id: request.id, owner, dueDate: null, ...model.classify(request.subject, request.body) };
+    const hold = (reasonCode, reason) => ({ ...base, status: 'needs_review', reasonCode, reason });
+    if (!Array.isArray(request.attachments) || !request.attachments.length) return hold('missing_document', 'Add the review document.');
+    if (typeof request.body !== 'string') return hold('confirm_date', 'Confirm a follow-up date.');
+    if (!isoDate(request.receivedDate)) return hold('invalid_received_date', 'Check the received date.');
     const approved = request.confirmedDate != null && request.confirmedDate !== '';
     const dueDate = approved ? isoDate(request.confirmedDate) : requestedDate(request.body);
-    if (!dueDate) return hold(approved ? 'Enter a valid confirmed date in YYYY-MM-DD format.' : 'Confirm a single, explicit follow-up date.');
-    if (dueDate < request.receivedDate) return hold('The follow-up precedes the request. Confirm a later date.');
-    return { ...base, status: 'ready', dueDate, reason: approved ? 'Date confirmed by a reviewer.' : 'Explicit date in the request.' };
+    if (!dueDate) return hold('confirm_date', approved ? 'Enter a valid confirmed date in YYYY-MM-DD format.' : 'Confirm a single, explicit follow-up date.');
+    if (dueDate < request.receivedDate) return hold('past_date', 'The follow-up precedes the request. Confirm a later date.');
+    return { ...base, status: 'ready', dueDate, reasonCode: approved ? 'approved' : 'explicit_date',
+      reason: approved ? 'Date confirmed by a reviewer.' : 'Explicit date in the request.' };
   }
 
   function nextDate(value) {

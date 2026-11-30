@@ -1,8 +1,9 @@
 'use strict';
 const field = id => document.getElementById(id);
 let currentDecision;
+let currentIssue;
 function requestFromForm(confirmedDate) {
-  return { ...exampleRequests[Number(field('example').value)], body: field('message').value,
+  return { ...exampleRequests[Number(field('example').value)], subject: field('subject').value, body: field('message').value,
     attachments: field('attached').checked ? ['sample-draft.txt'] : [], confirmedDate };
 }
 function show(confirmedDate) {
@@ -14,6 +15,14 @@ function show(confirmedDate) {
   field('reason').textContent = currentDecision.reason;
   field('request-id').textContent = input.id;
   field('owner').textContent = currentDecision.owner;
+  field('desk').textContent = currentDecision.desk || 'Choose manually';
+  field('evidence').textContent = currentDecision.evidence.length ? currentDecision.evidence.join(' · ') : '';
+  const issuePlan = ReviewIssue.plan(input.id.toLowerCase(), currentDecision, currentIssue);
+  if (issuePlan.operation === 'create') currentIssue = { ...issuePlan.payload, state: 'open', number: 1 };
+  if (issuePlan.operation === 'update') currentIssue.state = issuePlan.payload.state;
+  field('ticket').textContent = currentIssue
+    ? (currentIssue.state === 'open' ? 'Ticket #1 is open. The request needs a reviewer.' : 'Ticket #1 is closed. The confirmed follow-up is ready.')
+    : 'No ticket needed for this request.';
   field('due').textContent = currentDecision.dueDate || 'Awaiting confirmation';
   field('download').hidden = !ready;
   field('review').hidden = ready || !input.attachments.length;
@@ -22,7 +31,8 @@ function show(confirmedDate) {
 }
 function choose() {
   const input = exampleRequests[Number(field('example').value)];
-  field('subject').textContent = input.subject;
+  currentIssue = null;
+  field('subject').value = input.subject;
   field('received').textContent = 'Received ' + input.receivedDate;
   field('message').value = input.body;
   field('attached').checked = Boolean(input.attachments.length);
@@ -35,11 +45,15 @@ function invalidate() {
   field('status').classList.remove('hold');
   field('reason').textContent = 'Run the edited request to update the decision.';
   field('due').textContent = 'Pending';
+  field('desk').textContent = 'Pending';
+  field('evidence').textContent = '';
+  field('ticket').textContent = 'Run the edited request to update the ticket.';
   field('review').hidden = field('download').hidden = true;
   field('confirmed').value = '';
 }
 field('example').addEventListener('change', choose);
 field('message').addEventListener('input', invalidate);
+field('subject').addEventListener('input', invalidate);
 field('attached').addEventListener('change', invalidate);
 field('confirmed').addEventListener('input', () => { field('approve').disabled = !field('confirmed').value; });
 field('run').addEventListener('click', () => { field('confirmed').value = ''; show(); });
@@ -57,4 +71,5 @@ field('download').addEventListener('click', () => {
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+if (location.hash === '#founder') field('example').value = '3';
 choose();

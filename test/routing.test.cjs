@@ -9,7 +9,7 @@ const base = samples[0];
 
 test('explicit date, ambiguous date, and missing attachment', () => {
   assert.deepEqual(samples.map(sample => [route(sample).status, route(sample).dueDate]),
-    [['ready', '2027-03-12'], ['needs_review', null], ['needs_review', null]]);
+    [['ready', '2027-03-12'], ['needs_review', null], ['needs_review', null], ['needs_review', null]]);
 });
 test('supported instructions include the two case-study date formats', () => {
   for (const body of ['Follow-up: 2027-03-12', 'Please follow up on March 12, 2027.',
@@ -54,13 +54,13 @@ function runCode(node, items) {
     $input: { all: () => items, first: () => items[0] }
   }, { timeout: 1000 })));
 }
-test('generated n8n sample code routes the same three requests as the browser', () => {
+test('generated n8n sample code routes the same four requests as the browser', () => {
   const workflow = readWorkflow('demo.json');
   const cases = runCode(workflow.nodes[1], []);
   assert.deepEqual(cases.map(item => item.json), samples);
   const outcomes = runCode(workflow.nodes[2], cases);
   assert.deepEqual(outcomes.map(item => item.json), samples.map(sample => route(sample)));
-  assert.deepEqual(outcomes.map(item => item.pairedItem.item), [0, 1, 2]);
+  assert.deepEqual(outcomes.map(item => item.pairedItem.item), [0, 1, 2, 3]);
 });
 test('live webhook uses header auth and returns one matching decision', () => {
   const workflow = readWorkflow('google-intake.json');

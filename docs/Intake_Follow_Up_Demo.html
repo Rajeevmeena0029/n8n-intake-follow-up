@@ -11,6 +11,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Inter",Ari
 main{width:min(1040px,100%);margin:auto;padding:28px 38px 38px}
 nav{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:17px;font-size:.92rem}
 nav span{font-weight:650}
+nav,.nav-actions{flex-wrap:wrap}.nav-actions{display:flex;align-items:center;gap:6px 16px}
 a{color:var(--deep);text-underline-offset:4px}
 header{padding:34px 0 26px}
 h1{font:normal clamp(2.8rem,7vw,4.9rem)/1 "STIX Two Text",Georgia,serif;letter-spacing:-.055em;margin:0 0 13px}
@@ -25,6 +26,11 @@ textarea{resize:vertical;min-height:98px}
 .message-head{margin:17px 0 12px}
 .message-head strong,.message-head span{display:block}
 .message-head span{color:var(--muted);font-size:.83rem}
+.message-head input{width:100%;font:inherit;color:var(--ink);border:1px solid #97a79e;border-radius:6px;padding:8px 11px}
+.message-head span{margin-top:4px}
+#evidence{display:block;color:var(--muted);font-size:.8rem;font-weight:400}
+.ticket{margin-top:20px;border-top:1px solid #bfccc1;padding-top:13px}
+.ticket h3{margin:0 0 4px;font-size:.9rem}.ticket p{margin:0;color:var(--muted);font-size:.9rem}
 .check{display:flex;align-items:center;gap:7px;font-weight:400;margin:8px 0 19px}
 input[type=checkbox]{accent-color:var(--deep);width:16px;height:16px}
 button{font:600 .91rem/1.3 "Inter",Arial,sans-serif;border:1px solid var(--deep);border-radius:6px;color:var(--deep);background:white;padding:11px 14px;cursor:pointer}
@@ -47,14 +53,14 @@ footer{font-size:.86rem;margin-top:16px;color:var(--muted)}
 </head>
 <body>
   <main>
-    <nav aria-label="Project files"><span>n8n workflow demo</span><a href="data:application/json;base64,ewogICJuYW1lIjogIkludGFrZSBmb2xsb3ctdXAgLSBzYW1wbGUgcmVxdWVzdHMiLAogICJhY3RpdmUiOiBmYWxzZSwKICAic2V0dGluZ3MiOiB7CiAgICAiZXhlY3V0aW9uT3JkZXIiOiAidjEiLAogICAgInNhdmVEYXRhRXJyb3JFeGVjdXRpb24iOiAibm9uZSIsCiAgICAic2F2ZURhdGFTdWNjZXNzRXhlY3V0aW9uIjogIm5vbmUiLAogICAgInNhdmVNYW51YWxFeGVjdXRpb25zIjogZmFsc2UKICB9LAogICJub2RlcyI6IFsKICAgIHsKICAgICAgImlkIjogImMxMjFmM2E5LWEzNzAtNGU1Yy05YjI4LTc0ZWE0YjcyNzkwMSIsCiAgICAgICJuYW1lIjogIlJ1biBzYW1wbGVzIiwKICAgICAgInR5cGUiOiAibjhuLW5vZGVzLWJhc2UubWFudWFsVHJpZ2dlciIsCiAgICAgICJ0eXBlVmVyc2lvbiI6IDEsCiAgICAgICJwb3NpdGlvbiI6IFsKICAgICAgICAwLAogICAgICAgIDAKICAgICAgXSwKICAgICAgInBhcmFtZXRlcnMiOiB7fQogICAgfSwKICAgIHsKICAgICAgImlkIjogIjEyNDI2Y2MzLWYxNTAtNDNiMC05OWVkLThkZWQ3NmJiZDNjYSIsCiAgICAgICJuYW1lIjogIkxvYWQgZmljdGlvbmFsIHJlcXVlc3RzIiwKICAgICAgInR5cGUiOiAibjhuLW5vZGVzLWJhc2UuY29kZSIsCiAgICAgICJ0eXBlVmVyc2lvbiI6IDIsCiAgICAgICJwb3NpdGlvbiI6IFsKICAgICAgICAyNDAsCiAgICAgICAgMAogICAgICBdLAogICAgICAicGFyYW1ldGVycyI6IHsKICAgICAgICAibW9kZSI6ICJydW5PbmNlRm9yQWxsSXRlbXMiLAogICAgICAgICJsYW5ndWFnZSI6ICJqYXZhU2NyaXB0IiwKICAgICAgICAianNDb2RlIjogImNvbnN0IHJlcXVlc3RzID0gW1xuICB7XG4gICAgXCJpZFwiOiBcIlJFUS0xMDFcIixcbiAgICBcInN1YmplY3RcIjogXCJEcmFmdCByZXZpZXcgd2l0aCBhIGRhdGVcIixcbiAgICBcInJlY2VpdmVkRGF0ZVwiOiBcIjIwMjctMDMtMDFcIixcbiAgICBcImJvZHlcIjogXCJQbGVhc2UgcmV2aWV3IHRoZSBhdHRhY2hlZCBkcmFmdCBhbmQgZm9sbG93IHVwIG9uIE1hcmNoIDEyLCAyMDI3LlwiLFxuICAgIFwiYXR0YWNobWVudHNcIjogW1xuICAgICAgXCJzYW1wbGUtZHJhZnQudHh0XCJcbiAgICBdXG4gIH0sXG4gIHtcbiAgICBcImlkXCI6IFwiUkVRLTEwMlwiLFxuICAgIFwic3ViamVjdFwiOiBcIkRyYWZ0IHJldmlldyB3aXRoIGFuIHVuY2xlYXIgZGF0ZVwiLFxuICAgIFwicmVjZWl2ZWREYXRlXCI6IFwiMjAyNy0wMy0wMVwiLFxuICAgIFwiYm9keVwiOiBcIlBsZWFzZSByZXZpZXcgdGhlIGF0dGFjaGVkIGRyYWZ0IHNvbWV0aW1lIG5leHQgd2Vlay5cIixcbiAgICBcImF0dGFjaG1lbnRzXCI6IFtcbiAgICAgIFwic2FtcGxlLWRyYWZ0LnR4dFwiXG4gICAgXVxuICB9LFxuICB7XG4gICAgXCJpZFwiOiBcIlJFUS0xMDNcIixcbiAgICBcInN1YmplY3RcIjogXCJEcmFmdCBtaXNzaW5nIGZyb20gdGhlIGVtYWlsXCIsXG4gICAgXCJyZWNlaXZlZERhdGVcIjogXCIyMDI3LTAzLTAxXCIsXG4gICAgXCJib2R5XCI6IFwiRm9sbG93LXVwOiAyMDI3LTAzLTEyXCIsXG4gICAgXCJhdHRhY2htZW50c1wiOiBbXVxuICB9XG5dO1xucmV0dXJuIHJlcXVlc3RzLm1hcChqc29uID0+ICh7IGpzb24gfSkpOyIKICAgICAgfQogICAgfSwKICAgIHsKICAgICAgImlkIjogIjE1ZmExZjhjLTZmYjAtNGU1Mi1iOTdjLWEyZTIxY2IwOTFlZiIsCiAgICAgICJuYW1lIjogIkV2YWx1YXRlIGZvbGxvdy11cCIsCiAgICAgICJ0eXBlIjogIm44bi1ub2Rlcy1iYXNlLmNvZGUiLAogICAgICAidHlwZVZlcnNpb24iOiAyLAogICAgICAicG9zaXRpb24iOiBbCiAgICAgICAgNDgwLAogICAgICAgIDAKICAgICAgXSwKICAgICAgInBhcmFtZXRlcnMiOiB7CiAgICAgICAgIm1vZGUiOiAicnVuT25jZUZvckFsbEl0ZW1zIiwKICAgICAgICAibGFuZ3VhZ2UiOiAiamF2YVNjcmlwdCIsCiAgICAgICAgImpzQ29kZSI6ICIvKiBUaGlzIGZpbGUgaXMgYWxzbyBlbWJlZGRlZCBpbiB0aGUgdHdvIG44biBDb2RlIG5vZGVzIGJ5IHNjcmlwdHMvd29ya2Zsb3dzLmNqcy4gKi9cbmNvbnN0IEludGFrZSA9ICgoKSA9PiB7XG4gIGNvbnN0IG1vbnRocyA9ICdKYW51YXJ5IEZlYnJ1YXJ5IE1hcmNoIEFwcmlsIE1heSBKdW5lIEp1bHkgQXVndXN0IFNlcHRlbWJlciBPY3RvYmVyIE5vdmVtYmVyIERlY2VtYmVyJy5zcGxpdCgnICcpO1xuICBjb25zdCBvd25lciA9ICdEb2N1bWVudCByZXZpZXdlcic7XG5cbiAgZnVuY3Rpb24gaXNvRGF0ZSh2YWx1ZSkge1xuICAgIGlmICh0eXBlb2YgdmFsdWUgIT09ICdzdHJpbmcnIHx8ICEvXig/OjE5fDIwKVxcZHsyfS1cXGR7Mn0tXFxkezJ9JC8udGVzdCh2YWx1ZSkpIHJldHVybiBudWxsO1xuICAgIGNvbnN0IGRhdGUgPSBuZXcgRGF0ZSh2YWx1ZSArICdUMTI6MDA6MDBaJyk7XG4gICAgaWYgKE51bWJlci5pc05hTihkYXRlLmdldFRpbWUoKSkgfHwgZGF0ZS50b0lTT1N0cmluZygpLnNsaWNlKDAsIDEwKSAhPT0gdmFsdWUpIHJldHVybiBudWxsO1xuICAgIHJldHVybiB2YWx1ZTtcbiAgfVxuXG4gIGZ1bmN0aW9uIHBhcnNlRGF0ZSh0ZXh0KSB7XG4gICAgY29uc3QgaXNvID0gaXNvRGF0ZSh0ZXh0KTtcbiAgICBpZiAoaXNvKSByZXR1cm4gaXNvO1xuICAgIGNvbnN0IHJlc3VsdCA9IC9eKFtBLVphLXpdKykgKFxcZHsxLDJ9KSwgKFxcZHs0fSkkLy5leGVjKHRleHQpO1xuICAgIGlmICghcmVzdWx0KSByZXR1cm4gbnVsbDtcbiAgICBjb25zdCBtb250aCA9IG1vbnRocy5maW5kSW5kZXgobmFtZSA9PiBuYW1lLnRvTG93ZXJDYXNlKCkgPT09IHJlc3VsdFsxXS50b0xvd2VyQ2FzZSgpKTtcbiAgICBpZiAobW9udGggPCAwKSByZXR1cm4gbnVsbDtcbiAgICByZXR1cm4gaXNvRGF0ZShyZXN1bHRbM10gKyAnLScgKyBTdHJpbmcobW9udGggKyAxKS5wYWRTdGFydCgyLCAnMCcpICsgJy0nICsgcmVzdWx0WzJdLnBhZFN0YXJ0KDIsICcwJykpO1xuICB9XG5cbiAgZnVuY3Rpb24gcmVxdWVzdGVkRGF0ZShib2R5KSB7XG4gICAgY29uc3QgaW5zdHJ1Y3Rpb24gPSBib2R5LnRyaW0oKS5yZXBsYWNlKC9cXHMrL2csICcgJyk7XG4gICAgLy8gTWF0Y2ggdGhlIGVudGlyZSBpbnN0cnVjdGlvbiBzbyBxdW90ZWQsIG5lZ2F0ZWQgYW5kIGNvbmZsaWN0aW5nIHJlcXVlc3RzIGdvIHRvIHJldmlldy5cbiAgICBjb25zdCBmb3JtYXRzID0gW1xuICAgICAgL15mb2xsb3ctdXA6XFxzKihcXGR7NH0tXFxkezJ9LVxcZHsyfSlcXC4/JC9pLFxuICAgICAgL14oPzpwbGVhc2UgKT9mb2xsb3cgdXAgb24gKC4rPylcXC4/JC9pLFxuICAgICAgL15wbGVhc2UgcmV2aWV3IHRoZSBhdHRhY2hlZCAoPzpkcmFmdHxkb2N1bWVudCkgYW5kIGZvbGxvdyB1cCBvbiAoLis/KVxcLj8kL2ksXG4gICAgICAvXnBsZWFzZSByZXZpZXcgdGhlIGF0dGFjaGVkICg/OmRyYWZ0fGRvY3VtZW50KVxcLiBzZXQgYSBmb2xsb3ctdXAgcmVtaW5kZXIgZm9yICguKz8pXFwuPyQvaSxcbiAgICBdO1xuICAgIGZvciAoY29uc3QgZm9ybWF0IG9mIGZvcm1hdHMpIHtcbiAgICAgIGNvbnN0IG1hdGNoID0gZm9ybWF0LmV4ZWMoaW5zdHJ1Y3Rpb24pO1xuICAgICAgaWYgKG1hdGNoKSByZXR1cm4gcGFyc2VEYXRlKG1hdGNoWzFdKTtcbiAgICB9XG4gICAgcmV0dXJuIG51bGw7XG4gIH1cblxuICBmdW5jdGlvbiByb3V0ZShyZXF1ZXN0KSB7XG4gICAgaWYgKCFyZXF1ZXN0IHx8IHR5cGVvZiByZXF1ZXN0LmlkICE9PSAnc3RyaW5nJyB8fCAhL15bQS1aYS16MC05Xy1dezEsMTAwfSQvLnRlc3QocmVxdWVzdC5pZCkpIHtcbiAgICAgIHRocm93IG5ldyBFcnJvcignQSBzdGFibGUgcmVxdWVzdCBJRCBpcyByZXF1aXJlZC4nKTtcbiAgICB9XG4gICAgY29uc3QgYmFzZSA9IHsgaWQ6IHJlcXVlc3QuaWQsIG93bmVyLCBkdWVEYXRlOiBudWxsIH07XG4gICAgY29uc3QgaG9sZCA9IHJlYXNvbiA9PiAoeyAuLi5iYXNlLCBzdGF0dXM6ICduZWVkc19yZXZpZXcnLCByZWFzb24gfSk7XG4gICAgaWYgKCFBcnJheS5pc0FycmF5KHJlcXVlc3QuYXR0YWNobWVudHMpIHx8ICFyZXF1ZXN0LmF0dGFjaG1lbnRzLmxlbmd0aCkgcmV0dXJuIGhvbGQoJ0FkZCB0aGUgcmV2aWV3IGRvY3VtZW50LicpO1xuICAgIGlmICh0eXBlb2YgcmVxdWVzdC5ib2R5ICE9PSAnc3RyaW5nJykgcmV0dXJuIGhvbGQoJ0NvbmZpcm0gYSBmb2xsb3ctdXAgZGF0ZS4nKTtcbiAgICBpZiAoIWlzb0RhdGUocmVxdWVzdC5yZWNlaXZlZERhdGUpKSByZXR1cm4gaG9sZCgnQ2hlY2sgdGhlIHJlY2VpdmVkIGRhdGUuJyk7XG4gICAgY29uc3QgYXBwcm92ZWQgPSByZXF1ZXN0LmNvbmZpcm1lZERhdGUgIT0gbnVsbCAmJiByZXF1ZXN0LmNvbmZpcm1lZERhdGUgIT09ICcnO1xuICAgIGNvbnN0IGR1ZURhdGUgPSBhcHByb3ZlZCA/IGlzb0RhdGUocmVxdWVzdC5jb25maXJtZWREYXRlKSA6IHJlcXVlc3RlZERhdGUocmVxdWVzdC5ib2R5KTtcbiAgICBpZiAoIWR1ZURhdGUpIHJldHVybiBob2xkKGFwcHJvdmVkID8gJ0VudGVyIGEgdmFsaWQgY29uZmlybWVkIGRhdGUgaW4gWVlZWS1NTS1ERCBmb3JtYXQuJyA6ICdDb25maXJtIGEgc2luZ2xlLCBleHBsaWNpdCBmb2xsb3ctdXAgZGF0ZS4nKTtcbiAgICBpZiAoZHVlRGF0ZSA8IHJlcXVlc3QucmVjZWl2ZWREYXRlKSByZXR1cm4gaG9sZCgnVGhlIGZvbGxvdy11cCBwcmVjZWRlcyB0aGUgcmVxdWVzdC4gQ29uZmlybSBhIGxhdGVyIGRhdGUuJyk7XG4gICAgcmV0dXJuIHsgLi4uYmFzZSwgc3RhdHVzOiAncmVhZHknLCBkdWVEYXRlLCByZWFzb246IGFwcHJvdmVkID8gJ0RhdGUgY29uZmlybWVkIGJ5IGEgcmV2aWV3ZXIuJyA6ICdFeHBsaWNpdCBkYXRlIGluIHRoZSByZXF1ZXN0LicgfTtcbiAgfVxuXG4gIGZ1bmN0aW9uIG5leHREYXRlKHZhbHVlKSB7XG4gICAgY29uc3QgZGF0ZSA9IG5ldyBEYXRlKHZhbHVlICsgJ1QxMjowMDowMFonKTtcbiAgICBkYXRlLnNldFVUQ0RhdGUoZGF0ZS5nZXRVVENEYXRlKCkgKyAxKTtcbiAgICByZXR1cm4gZGF0ZS50b0lTT1N0cmluZygpLnNsaWNlKDAsIDEwKTtcbiAgfVxuXG4gIGZ1bmN0aW9uIGNhbGVuZGFyRmlsZShkZWNpc2lvbiwgbm93ID0gbmV3IERhdGUoKSkge1xuICAgIGlmIChkZWNpc2lvbi5zdGF0dXMgIT09ICdyZWFkeScgfHwgIWlzb0RhdGUoZGVjaXNpb24uZHVlRGF0ZSkgfHwgIS9eW0EtWmEtejAtOV8tXXsxLDEwMH0kLy50ZXN0KGRlY2lzaW9uLmlkKSkge1xuICAgICAgdGhyb3cgbmV3IEVycm9yKCdBIGNvbmZpcm1lZCByZXF1ZXN0IGlzIHJlcXVpcmVkIHRvIGV4cG9ydCBhIHJlbWluZGVyLicpO1xuICAgIH1cbiAgICBjb25zdCBzdGFtcCA9IG5vdy50b0lTT1N0cmluZygpLnJlcGxhY2UoL1stOl0vZywgJycpLnJlcGxhY2UoL1xcLlxcZHszfS8sICcnKTtcbiAgICBjb25zdCBkYXkgPSBkZWNpc2lvbi5kdWVEYXRlLnJlcGxhY2UoLy0vZywgJycpO1xuICAgIGNvbnN0IGVuZCA9IG5leHREYXRlKGRlY2lzaW9uLmR1ZURhdGUpLnJlcGxhY2UoLy0vZywgJycpO1xuICAgIC8vIEZvbGQgbG9uZyBjb250ZW50IGxpbmVzIGF0IDc1IG9jdGV0cy4gRXZlcnkgZ2VuZXJhdGVkIGxpbmUgaXMgQVNDSUkuXG4gICAgY29uc3QgbGluZXMgPSBbJ0JFR0lOOlZDQUxFTkRBUicsICdWRVJTSU9OOjIuMCcsICdQUk9ESUQ6LS8vSW50YWtlIEZvbGxvdy11cC8vRU4nLCAnQ0FMU0NBTEU6R1JFR09SSUFOJyxcbiAgICAgICdCRUdJTjpWRVZFTlQnLCAnVUlEOicgKyBkZWNpc2lvbi5pZCArICdAaW50YWtlLmV4YW1wbGUnLCAnRFRTVEFNUDonICsgc3RhbXAsICdEVFNUQVJUO1ZBTFVFPURBVEU6JyArIGRheSxcbiAgICAgICdEVEVORDtWQUxVRT1EQVRFOicgKyBlbmQsICdTVU1NQVJZOkRvY3VtZW50IHJldmlldyBmb2xsb3ctdXAnLCAnQkVHSU46VkFMQVJNJywgJ0FDVElPTjpESVNQTEFZJyxcbiAgICAgICdERVNDUklQVElPTjpEb2N1bWVudCByZXZpZXcgZm9sbG93LXVwJywgJ1RSSUdHRVI6UFQwTScsICdFTkQ6VkFMQVJNJywgJ0VORDpWRVZFTlQnLCAnRU5EOlZDQUxFTkRBUiddO1xuICAgIHJldHVybiBsaW5lcy5tYXAobGluZSA9PiBsaW5lLmxlbmd0aCA8PSA3NSA/IGxpbmUgOiBsaW5lLnNsaWNlKDAsIDc1KSArICdcXHJcXG4gJyArIGxpbmUuc2xpY2UoNzUpKS5qb2luKCdcXHJcXG4nKSArICdcXHJcXG4nO1xuICB9XG5cbiAgcmV0dXJuIHsgaXNvRGF0ZSwgcm91dGUsIGNhbGVuZGFyRmlsZSB9O1xufSkoKTtcbnJldHVybiAkaW5wdXQuYWxsKCkubWFwKChpdGVtLCBpbmRleCkgPT4gKHsganNvbjogSW50YWtlLnJvdXRlKGl0ZW0uanNvbiksIHBhaXJlZEl0ZW06IHsgaXRlbTogaW5kZXggfSB9KSk7IgogICAgICB9CiAgICB9CiAgXSwKICAiY29ubmVjdGlvbnMiOiB7CiAgICAiUnVuIHNhbXBsZXMiOiB7CiAgICAgICJtYWluIjogWwogICAgICAgIFsKICAgICAgICAgIHsKICAgICAgICAgICAgIm5vZGUiOiAiTG9hZCBmaWN0aW9uYWwgcmVxdWVzdHMiLAogICAgICAgICAgICAidHlwZSI6ICJtYWluIiwKICAgICAgICAgICAgImluZGV4IjogMAogICAgICAgICAgfQogICAgICAgIF0KICAgICAgXQogICAgfSwKICAgICJMb2FkIGZpY3Rpb25hbCByZXF1ZXN0cyI6IHsKICAgICAgIm1haW4iOiBbCiAgICAgICAgWwogICAgICAgICAgewogICAgICAgICAgICAibm9kZSI6ICJFdmFsdWF0ZSBmb2xsb3ctdXAiLAogICAgICAgICAgICAidHlwZSI6ICJtYWluIiwKICAgICAgICAgICAgImluZGV4IjogMAogICAgICAgICAgfQogICAgICAgIF0KICAgICAgXQogICAgfQogIH0KfQo=" download="demo.json">Download workflow JSON ↓</a></nav>
-    <header><h1>Document intake</h1><p>Try a fictional review request, check the routing decision, and download a calendar reminder when the date is clear.</p></header>
+    <nav aria-label="Project files"><span>n8n workflow demo</span><div class="nav-actions"><a href="https://rajeevmeena0029.github.io/n8n-intake-follow-up/docs/Intake_Follow_Up_Technical_Paper.pdf">Paper (PDF)</a><a href="https://github.com/Rajeevmeena0029/n8n-intake-follow-up">GitHub</a><a href="data:application/json;base64,ewogICJuYW1lIjogIkludGFrZSBmb2xsb3ctdXAgLSBzYW1wbGUgcmVxdWVzdHMiLAogICJhY3RpdmUiOiBmYWxzZSwKICAic2V0dGluZ3MiOiB7CiAgICAiZXhlY3V0aW9uT3JkZXIiOiAidjEiLAogICAgInNhdmVEYXRhRXJyb3JFeGVjdXRpb24iOiAibm9uZSIsCiAgICAic2F2ZURhdGFTdWNjZXNzRXhlY3V0aW9uIjogIm5vbmUiLAogICAgInNhdmVNYW51YWxFeGVjdXRpb25zIjogZmFsc2UKICB9LAogICJub2RlcyI6IFsKICAgIHsKICAgICAgImlkIjogImMxMjFmM2E5LWEzNzAtNGU1Yy05YjI4LTc0ZWE0YjcyNzkwMSIsCiAgICAgICJuYW1lIjogIlJ1biBzYW1wbGVzIiwKICAgICAgInR5cGUiOiAibjhuLW5vZGVzLWJhc2UubWFudWFsVHJpZ2dlciIsCiAgICAgICJ0eXBlVmVyc2lvbiI6IDEsCiAgICAgICJwb3NpdGlvbiI6IFsKICAgICAgICAwLAogICAgICAgIDAKICAgICAgXSwKICAgICAgInBhcmFtZXRlcnMiOiB7fQogICAgfSwKICAgIHsKICAgICAgImlkIjogIjEyNDI2Y2MzLWYxNTAtNDNiMC05OWVkLThkZWQ3NmJiZDNjYSIsCiAgICAgICJuYW1lIjogIkxvYWQgZmljdGlvbmFsIHJlcXVlc3RzIiwKICAgICAgInR5cGUiOiAibjhuLW5vZGVzLWJhc2UuY29kZSIsCiAgICAgICJ0eXBlVmVyc2lvbiI6IDIsCiAgICAgICJwb3NpdGlvbiI6IFsKICAgICAgICAyNDAsCiAgICAgICAgMAogICAgICBdLAogICAgICAicGFyYW1ldGVycyI6IHsKICAgICAgICAibW9kZSI6ICJydW5PbmNlRm9yQWxsSXRlbXMiLAogICAgICAgICJsYW5ndWFnZSI6ICJqYXZhU2NyaXB0IiwKICAgICAgICAianNDb2RlIjogImNvbnN0IHJlcXVlc3RzID0gW1xuICB7XG4gICAgXCJpZFwiOiBcIlJFUS0xMDFcIixcbiAgICBcInN1YmplY3RcIjogXCJEcmFmdCByZXZpZXcgd2l0aCBhIGRhdGVcIixcbiAgICBcInJlY2VpdmVkRGF0ZVwiOiBcIjIwMjctMDMtMDFcIixcbiAgICBcImJvZHlcIjogXCJQbGVhc2UgcmV2aWV3IHRoZSBhdHRhY2hlZCBkcmFmdCBhbmQgZm9sbG93IHVwIG9uIE1hcmNoIDEyLCAyMDI3LlwiLFxuICAgIFwiYXR0YWNobWVudHNcIjogW1xuICAgICAgXCJzYW1wbGUtZHJhZnQudHh0XCJcbiAgICBdXG4gIH0sXG4gIHtcbiAgICBcImlkXCI6IFwiUkVRLTEwMlwiLFxuICAgIFwic3ViamVjdFwiOiBcIkRyYWZ0IHJldmlldyB3aXRoIGFuIHVuY2xlYXIgZGF0ZVwiLFxuICAgIFwicmVjZWl2ZWREYXRlXCI6IFwiMjAyNy0wMy0wMVwiLFxuICAgIFwiYm9keVwiOiBcIlBsZWFzZSByZXZpZXcgdGhlIGF0dGFjaGVkIGRyYWZ0IHNvbWV0aW1lIG5leHQgd2Vlay5cIixcbiAgICBcImF0dGFjaG1lbnRzXCI6IFtcbiAgICAgIFwic2FtcGxlLWRyYWZ0LnR4dFwiXG4gICAgXVxuICB9LFxuICB7XG4gICAgXCJpZFwiOiBcIlJFUS0xMDNcIixcbiAgICBcInN1YmplY3RcIjogXCJEcmFmdCBtaXNzaW5nIGZyb20gdGhlIGVtYWlsXCIsXG4gICAgXCJyZWNlaXZlZERhdGVcIjogXCIyMDI3LTAzLTAxXCIsXG4gICAgXCJib2R5XCI6IFwiRm9sbG93LXVwOiAyMDI3LTAzLTEyXCIsXG4gICAgXCJhdHRhY2htZW50c1wiOiBbXVxuICB9LFxuICB7XG4gICAgXCJpZFwiOiBcIlJFUS0xMDRcIixcbiAgICBcInN1YmplY3RcIjogXCJGb3VuZGVyIHBpdGNoIGRlY2sgZm9yIGEgc2VlZCByb3VuZFwiLFxuICAgIFwicmVjZWl2ZWREYXRlXCI6IFwiMjAyNy0wMy0wMVwiLFxuICAgIFwiYm9keVwiOiBcIkNhbiB3ZSBkaXNjdXNzIHRoZSBhdHRhY2hlZCBkZWNrIHNvbWV0aW1lIG5leHQgd2Vlaz9cIixcbiAgICBcImF0dGFjaG1lbnRzXCI6IFtcbiAgICAgIFwic2FtcGxlLWRyYWZ0LnR4dFwiXG4gICAgXVxuICB9XG5dO1xucmV0dXJuIHJlcXVlc3RzLm1hcChqc29uID0+ICh7IGpzb24gfSkpOyIKICAgICAgfQogICAgfSwKICAgIHsKICAgICAgImlkIjogIjE1ZmExZjhjLTZmYjAtNGU1Mi1iOTdjLWEyZTIxY2IwOTFlZiIsCiAgICAgICJuYW1lIjogIkV2YWx1YXRlIGZvbGxvdy11cCIsCiAgICAgICJ0eXBlIjogIm44bi1ub2Rlcy1iYXNlLmNvZGUiLAogICAgICAidHlwZVZlcnNpb24iOiAyLAogICAgICAicG9zaXRpb24iOiBbCiAgICAgICAgNDgwLAogICAgICAgIDAKICAgICAgXSwKICAgICAgInBhcmFtZXRlcnMiOiB7CiAgICAgICAgIm1vZGUiOiAicnVuT25jZUZvckFsbEl0ZW1zIiwKICAgICAgICAibGFuZ3VhZ2UiOiAiamF2YVNjcmlwdCIsCiAgICAgICAgImpzQ29kZSI6ICIvKiBFYWNoIHRyYWluaW5nIHJvdyBpcyBhbiBpbnZlbnRlZCBzdWJqZWN0IGxpbmUuIFRoaXMgZmlsZSBhbHNvIHJ1bnMgaW5zaWRlIG44bi4gKi9cbmNvbnN0IERlc2tNb2RlbCA9ICgoKSA9PiB7XG4gIGNvbnN0IHRyYWluaW5nID0ge1xuICAgIEludmVzdG1lbnQ6IFtcbiAgICAgICdGb3VuZGVyIHBpdGNoIGRlY2sgZm9yIHNlZWQgcm91bmQnLCAnSW52ZXN0b3IgdXBkYXRlIHdpdGggdHJhY3Rpb24gbWV0cmljcycsXG4gICAgICAnRGlsaWdlbmNlIG1lbW8gb24gZm91bmRlciBhbmQgbWFya2V0JywgJ1NlZWQgZmluYW5jaW5nIHBpdGNoIGFuZCBjYXAgdGFibGUnLFxuICAgICAgJ1BvcnRmb2xpbyBjb21wYW55IHF1YXJ0ZXJseSBpbnZlc3RvciB1cGRhdGUnLCAnTWFya2V0IHNpemluZyBhbmQgY29tcGV0aXRvciBkaWxpZ2VuY2UnLFxuICAgICAgJ1N0YXJ0dXAgZnVuZHJhaXNpbmcgcm91bmQgYW5kIHJ1bndheScsICdGb3VuZGVyIGludHJvZHVjdGlvbiBhbmQgcHJvZHVjdCBkZWNrJyxcbiAgICAgICdJbnZlc3RtZW50IG1lbW8gb24gcmV2ZW51ZSB0cmFjdGlvbicsICdQaXRjaCBkZWNrIGZvciBwb3J0Zm9saW8gZGlzY3Vzc2lvbicsXG4gICAgICAnQ2FwIHRhYmxlIGFuZCBzZWVkIG93bmVyc2hpcCcsICdGdW5kcmFpc2luZyBwaXBlbGluZSBhbmQgaW52ZXN0bWVudCB0aGVzaXMnLFxuICAgIF0sXG4gICAgTGVnYWw6IFtcbiAgICAgICdDb3Vuc2VsIHJldmlldyBvZiBjb250cmFjdCByZWRsaW5lJywgJ05EQSBzaWduYXR1cmUgYW5kIGNvbmZpZGVudGlhbGl0eSB0ZXJtcycsXG4gICAgICAnSW5kZW1uaXR5IGNsYXVzZSBpbiBzZXJ2aWNlIGFncmVlbWVudCcsICdMZWdhbCByZXZpZXcgb2YgYW1lbmRtZW50IGxhbmd1YWdlJyxcbiAgICAgICdDb3Vuc2VsIGNvbW1lbnRzIG9uIGxpYWJpbGl0eSBjbGF1c2UnLCAnQ29udHJhY3Qgc2lnbmF0dXJlIG9uIHVwZGF0ZWQgTkRBJyxcbiAgICAgICdEaXNjb3ZlcnkgcmVxdWVzdCBhbmQgbGl0aWdhdGlvbiBkZWFkbGluZScsICdDb3VydCBmaWxpbmcgYW5kIG9wcG9zaW5nIGNvdW5zZWwnLFxuICAgICAgJ1JlZGxpbmUgb2YgY29uZmlkZW50aWFsaXR5IGFncmVlbWVudCcsICdDb250cmFjdCBhbWVuZG1lbnQgYW5kIGxpYWJpbGl0eSBjYXJ2ZW91dCcsXG4gICAgICAnQ291bnNlbCByZXZpZXcgb2YgbGl0aWdhdGlvbiBmaWxpbmcnLCAnTGVnYWwgbWVtbyBhYm91dCBpbmRlbW5pdHkgdGVybXMnLFxuICAgIF0sXG4gICAgT3BlcmF0aW9uczogW1xuICAgICAgJ1ZlbmRvciBpbnZvaWNlIGFuZCBwdXJjaGFzZSBvcmRlcicsICdFbXBsb3llZSBvbmJvYXJkaW5nIGNoZWNrbGlzdCBhbmQgdHJhaW5pbmcnLFxuICAgICAgJ1JlaW1idXJzZW1lbnQgcmVjZWlwdCBmb3IgdHJhdmVsIGV4cGVuc2UnLCAnU3VwcGxpZXIgaW52b2ljZSBmb3IgcGF5bWVudCBwcm9jZXNzaW5nJyxcbiAgICAgICdGYWNpbGl0aWVzIG1haW50ZW5hbmNlIGFuZCBlcXVpcG1lbnQgaW52ZW50b3J5JywgJ1RlYW0gc2NoZWR1bGluZyBhbmQgb25ib2FyZGluZyBjYWxlbmRhcicsXG4gICAgICAnVmVuZG9yIHJlbmV3YWwgYW5kIHByb2N1cmVtZW50IGJ1ZGdldCcsICdUcmF2ZWwgcmVjZWlwdCBhbmQgcmVpbWJ1cnNlbWVudCBhcHByb3ZhbCcsXG4gICAgICAnUGF5cm9sbCByZWNvbmNpbGlhdGlvbiBhbmQgdGltZXNoZWV0IGNvcnJlY3Rpb24nLCAnUHVyY2hhc2Ugb3JkZXIgZm9yIG9mZmljZSBlcXVpcG1lbnQnLFxuICAgICAgJ1N1cHBsaWVyIG9uYm9hcmRpbmcgYW5kIHZlbmRvciBjaGVja2xpc3QnLCAnSW52ZW50b3J5IGNvdW50IGFuZCBmYWNpbGl0aWVzIG1haW50ZW5hbmNlJyxcbiAgICBdLFxuICB9O1xuICBjb25zdCBzdG9wID0gbmV3IFNldCgnYSBhbiBhbmQgYXJlIGFzIGF0IGF0dGFjaGVkIGJ5IGNoZWNrIGRvY3VtZW50IGRyYWZ0IGZvciBmcm9tIGluIGlzIGl0IG9mIG9uIG91ciBwbGVhc2UgcmVxdWVzdCByZXZpZXcgdGhlIHRoaXMgdG8gdXAgd2l0aCB5b3VyIGZvbGxvdycuc3BsaXQoJyAnKSk7XG4gIGNvbnN0IHRva2VuaXplID0gdGV4dCA9PiAoU3RyaW5nKHRleHQgfHwgJycpLnRvTG93ZXJDYXNlKCkubWF0Y2goL1thLXpdKy9nKSB8fCBbXSkuZmlsdGVyKHdvcmQgPT4gIXN0b3AuaGFzKHdvcmQpKTtcbiAgY29uc3QgbGFiZWxzID0gT2JqZWN0LmtleXModHJhaW5pbmcpO1xuICBjb25zdCBjb3VudHMgPSB7fSwgdG90YWxzID0ge30sIHZvY2FidWxhcnkgPSBuZXcgU2V0KCk7XG4gIGZvciAoY29uc3QgbGFiZWwgb2YgbGFiZWxzKSB7XG4gICAgY291bnRzW2xhYmVsXSA9IG5ldyBNYXAoKTtcbiAgICB0b3RhbHNbbGFiZWxdID0gMDtcbiAgICBmb3IgKGNvbnN0IHBocmFzZSBvZiB0cmFpbmluZ1tsYWJlbF0pIHtcbiAgICAgIGZvciAoY29uc3QgdG9rZW4gb2YgdG9rZW5pemUocGhyYXNlKSkge1xuICAgICAgICB2b2NhYnVsYXJ5LmFkZCh0b2tlbik7XG4gICAgICAgIGNvdW50c1tsYWJlbF0uc2V0KHRva2VuLCAoY291bnRzW2xhYmVsXS5nZXQodG9rZW4pIHx8IDApICsgMSk7XG4gICAgICAgIHRvdGFsc1tsYWJlbF0rKztcbiAgICAgIH1cbiAgICB9XG4gIH1cbiAgZnVuY3Rpb24gY2xhc3NpZnkoc3ViamVjdCwgYm9keSkge1xuICAgIGNvbnN0IHRva2VucyA9IHRva2VuaXplKFN0cmluZyhzdWJqZWN0IHx8ICcnKSArICcgJyArIFN0cmluZyhib2R5IHx8ICcnKSkuZmlsdGVyKHQgPT4gdm9jYWJ1bGFyeS5oYXModCkpO1xuICAgIGNvbnN0IHVua25vd24gPSB7IGRlc2s6IG51bGwsIGV2aWRlbmNlOiBbXSB9O1xuICAgIGlmICghdG9rZW5zLmxlbmd0aCkgcmV0dXJuIHVua25vd247XG4gICAgY29uc3Qgc2NvcmVzID0gbGFiZWxzLm1hcChsYWJlbCA9PiB7XG4gICAgICBjb25zdCBkZW5vbWluYXRvciA9IHRvdGFsc1tsYWJlbF0gKyB2b2NhYnVsYXJ5LnNpemU7XG4gICAgICBjb25zdCBzY29yZSA9IHRva2Vucy5yZWR1Y2UoKHN1bSwgd29yZCkgPT4gc3VtICsgTWF0aC5sb2coKChjb3VudHNbbGFiZWxdLmdldCh3b3JkKSB8fCAwKSArIDEpIC8gZGVub21pbmF0b3IpLCAwKTtcbiAgICAgIHJldHVybiB7IGxhYmVsLCBzY29yZSB9O1xuICAgIH0pLnNvcnQoKGEsIGIpID0+IGIuc2NvcmUgLSBhLnNjb3JlKTtcbiAgICBjb25zdCB3aW5uZXIgPSBzY29yZXNbMF0ubGFiZWw7XG4gICAgY29uc3QgZXZpZGVuY2UgPSBbLi4ubmV3IFNldCh0b2tlbnMpXS5maWx0ZXIod29yZCA9PiBjb3VudHNbd2lubmVyXS5oYXMod29yZCkgJiZcbiAgICAgIGxhYmVscy5ldmVyeShsYWJlbCA9PiBsYWJlbCA9PT0gd2lubmVyIHx8ICFjb3VudHNbbGFiZWxdLmhhcyh3b3JkKSkpO1xuICAgIGlmIChldmlkZW5jZS5sZW5ndGggPCAyIHx8IHNjb3Jlc1swXS5zY29yZSAtIHNjb3Jlc1sxXS5zY29yZSA8IE1hdGgubG9nKDMpKSByZXR1cm4gdW5rbm93bjtcbiAgICByZXR1cm4geyBkZXNrOiB3aW5uZXIsIGV2aWRlbmNlOiBldmlkZW5jZS5zbGljZSgwLCAzKSB9O1xuICB9XG4gIHJldHVybiB7IGNsYXNzaWZ5LCB0cmFpbmluZyB9O1xufSkoKTtcbi8qIFRoaXMgZmlsZSBpcyBhbHNvIGVtYmVkZGVkIGluIHRoZSB0d28gbjhuIENvZGUgbm9kZXMgYnkgc2NyaXB0cy93b3JrZmxvd3MuY2pzLiAqL1xuY29uc3QgSW50YWtlID0gKCgpID0+IHtcbiAgY29uc3QgbW9kZWwgPSB0eXBlb2YgRGVza01vZGVsICE9PSAndW5kZWZpbmVkJyA/IERlc2tNb2RlbCA6IHJlcXVpcmUoJy4vZGVzay1tb2RlbC5qcycpO1xuICBjb25zdCBtb250aHMgPSAnSmFudWFyeSBGZWJydWFyeSBNYXJjaCBBcHJpbCBNYXkgSnVuZSBKdWx5IEF1Z3VzdCBTZXB0ZW1iZXIgT2N0b2JlciBOb3ZlbWJlciBEZWNlbWJlcicuc3BsaXQoJyAnKTtcbiAgY29uc3Qgb3duZXIgPSAnRG9jdW1lbnQgcmV2aWV3ZXInO1xuXG4gIGZ1bmN0aW9uIGlzb0RhdGUodmFsdWUpIHtcbiAgICBpZiAodHlwZW9mIHZhbHVlICE9PSAnc3RyaW5nJyB8fCAhL14oPzoxOXwyMClcXGR7Mn0tXFxkezJ9LVxcZHsyfSQvLnRlc3QodmFsdWUpKSByZXR1cm4gbnVsbDtcbiAgICBjb25zdCBkYXRlID0gbmV3IERhdGUodmFsdWUgKyAnVDEyOjAwOjAwWicpO1xuICAgIGlmIChOdW1iZXIuaXNOYU4oZGF0ZS5nZXRUaW1lKCkpIHx8IGRhdGUudG9JU09TdHJpbmcoKS5zbGljZSgwLCAxMCkgIT09IHZhbHVlKSByZXR1cm4gbnVsbDtcbiAgICByZXR1cm4gdmFsdWU7XG4gIH1cblxuICBmdW5jdGlvbiBwYXJzZURhdGUodGV4dCkge1xuICAgIGNvbnN0IGlzbyA9IGlzb0RhdGUodGV4dCk7XG4gICAgaWYgKGlzbykgcmV0dXJuIGlzbztcbiAgICBjb25zdCByZXN1bHQgPSAvXihbQS1aYS16XSspIChcXGR7MSwyfSksIChcXGR7NH0pJC8uZXhlYyh0ZXh0KTtcbiAgICBpZiAoIXJlc3VsdCkgcmV0dXJuIG51bGw7XG4gICAgY29uc3QgbW9udGggPSBtb250aHMuZmluZEluZGV4KG5hbWUgPT4gbmFtZS50b0xvd2VyQ2FzZSgpID09PSByZXN1bHRbMV0udG9Mb3dlckNhc2UoKSk7XG4gICAgaWYgKG1vbnRoIDwgMCkgcmV0dXJuIG51bGw7XG4gICAgcmV0dXJuIGlzb0RhdGUocmVzdWx0WzNdICsgJy0nICsgU3RyaW5nKG1vbnRoICsgMSkucGFkU3RhcnQoMiwgJzAnKSArICctJyArIHJlc3VsdFsyXS5wYWRTdGFydCgyLCAnMCcpKTtcbiAgfVxuXG4gIGZ1bmN0aW9uIHJlcXVlc3RlZERhdGUoYm9keSkge1xuICAgIGNvbnN0IGluc3RydWN0aW9uID0gYm9keS50cmltKCkucmVwbGFjZSgvXFxzKy9nLCAnICcpO1xuICAgIC8vIE1hdGNoIHRoZSBlbnRpcmUgaW5zdHJ1Y3Rpb24gc28gcXVvdGVkLCBuZWdhdGVkIGFuZCBjb25mbGljdGluZyByZXF1ZXN0cyBnbyB0byByZXZpZXcuXG4gICAgY29uc3QgZm9ybWF0cyA9IFtcbiAgICAgIC9eZm9sbG93LXVwOlxccyooXFxkezR9LVxcZHsyfS1cXGR7Mn0pXFwuPyQvaSxcbiAgICAgIC9eKD86cGxlYXNlICk/Zm9sbG93IHVwIG9uICguKz8pXFwuPyQvaSxcbiAgICAgIC9ecGxlYXNlIHJldmlldyB0aGUgYXR0YWNoZWQgKD86ZHJhZnR8ZG9jdW1lbnQpIGFuZCBmb2xsb3cgdXAgb24gKC4rPylcXC4/JC9pLFxuICAgICAgL15wbGVhc2UgcmV2aWV3IHRoZSBhdHRhY2hlZCAoPzpkcmFmdHxkb2N1bWVudClcXC4gc2V0IGEgZm9sbG93LXVwIHJlbWluZGVyIGZvciAoLis/KVxcLj8kL2ksXG4gICAgXTtcbiAgICBmb3IgKGNvbnN0IGZvcm1hdCBvZiBmb3JtYXRzKSB7XG4gICAgICBjb25zdCBtYXRjaCA9IGZvcm1hdC5leGVjKGluc3RydWN0aW9uKTtcbiAgICAgIGlmIChtYXRjaCkgcmV0dXJuIHBhcnNlRGF0ZShtYXRjaFsxXSk7XG4gICAgfVxuICAgIHJldHVybiBudWxsO1xuICB9XG5cbiAgZnVuY3Rpb24gcm91dGUocmVxdWVzdCkge1xuICAgIGlmICghcmVxdWVzdCB8fCB0eXBlb2YgcmVxdWVzdC5pZCAhPT0gJ3N0cmluZycgfHwgIS9eW0EtWmEtejAtOV8tXXsxLDEwMH0kLy50ZXN0KHJlcXVlc3QuaWQpKSB7XG4gICAgICB0aHJvdyBuZXcgRXJyb3IoJ0Egc3RhYmxlIHJlcXVlc3QgSUQgaXMgcmVxdWlyZWQuJyk7XG4gICAgfVxuICAgIGNvbnN0IGJhc2UgPSB7IGlkOiByZXF1ZXN0LmlkLCBvd25lciwgZHVlRGF0ZTogbnVsbCwgLi4ubW9kZWwuY2xhc3NpZnkocmVxdWVzdC5zdWJqZWN0LCByZXF1ZXN0LmJvZHkpIH07XG4gICAgY29uc3QgaG9sZCA9IChyZWFzb25Db2RlLCByZWFzb24pID0+ICh7IC4uLmJhc2UsIHN0YXR1czogJ25lZWRzX3JldmlldycsIHJlYXNvbkNvZGUsIHJlYXNvbiB9KTtcbiAgICBpZiAoIUFycmF5LmlzQXJyYXkocmVxdWVzdC5hdHRhY2htZW50cykgfHwgIXJlcXVlc3QuYXR0YWNobWVudHMubGVuZ3RoKSByZXR1cm4gaG9sZCgnbWlzc2luZ19kb2N1bWVudCcsICdBZGQgdGhlIHJldmlldyBkb2N1bWVudC4nKTtcbiAgICBpZiAodHlwZW9mIHJlcXVlc3QuYm9keSAhPT0gJ3N0cmluZycpIHJldHVybiBob2xkKCdjb25maXJtX2RhdGUnLCAnQ29uZmlybSBhIGZvbGxvdy11cCBkYXRlLicpO1xuICAgIGlmICghaXNvRGF0ZShyZXF1ZXN0LnJlY2VpdmVkRGF0ZSkpIHJldHVybiBob2xkKCdpbnZhbGlkX3JlY2VpdmVkX2RhdGUnLCAnQ2hlY2sgdGhlIHJlY2VpdmVkIGRhdGUuJyk7XG4gICAgY29uc3QgYXBwcm92ZWQgPSByZXF1ZXN0LmNvbmZpcm1lZERhdGUgIT0gbnVsbCAmJiByZXF1ZXN0LmNvbmZpcm1lZERhdGUgIT09ICcnO1xuICAgIGNvbnN0IGR1ZURhdGUgPSBhcHByb3ZlZCA/IGlzb0RhdGUocmVxdWVzdC5jb25maXJtZWREYXRlKSA6IHJlcXVlc3RlZERhdGUocmVxdWVzdC5ib2R5KTtcbiAgICBpZiAoIWR1ZURhdGUpIHJldHVybiBob2xkKCdjb25maXJtX2RhdGUnLCBhcHByb3ZlZCA/ICdFbnRlciBhIHZhbGlkIGNvbmZpcm1lZCBkYXRlIGluIFlZWVktTU0tREQgZm9ybWF0LicgOiAnQ29uZmlybSBhIHNpbmdsZSwgZXhwbGljaXQgZm9sbG93LXVwIGRhdGUuJyk7XG4gICAgaWYgKGR1ZURhdGUgPCByZXF1ZXN0LnJlY2VpdmVkRGF0ZSkgcmV0dXJuIGhvbGQoJ3Bhc3RfZGF0ZScsICdUaGUgZm9sbG93LXVwIHByZWNlZGVzIHRoZSByZXF1ZXN0LiBDb25maXJtIGEgbGF0ZXIgZGF0ZS4nKTtcbiAgICByZXR1cm4geyAuLi5iYXNlLCBzdGF0dXM6ICdyZWFkeScsIGR1ZURhdGUsIHJlYXNvbkNvZGU6IGFwcHJvdmVkID8gJ2FwcHJvdmVkJyA6ICdleHBsaWNpdF9kYXRlJyxcbiAgICAgIHJlYXNvbjogYXBwcm92ZWQgPyAnRGF0ZSBjb25maXJtZWQgYnkgYSByZXZpZXdlci4nIDogJ0V4cGxpY2l0IGRhdGUgaW4gdGhlIHJlcXVlc3QuJyB9O1xuICB9XG5cbiAgZnVuY3Rpb24gbmV4dERhdGUodmFsdWUpIHtcbiAgICBjb25zdCBkYXRlID0gbmV3IERhdGUodmFsdWUgKyAnVDEyOjAwOjAwWicpO1xuICAgIGRhdGUuc2V0VVRDRGF0ZShkYXRlLmdldFVUQ0RhdGUoKSArIDEpO1xuICAgIHJldHVybiBkYXRlLnRvSVNPU3RyaW5nKCkuc2xpY2UoMCwgMTApO1xuICB9XG5cbiAgZnVuY3Rpb24gY2FsZW5kYXJGaWxlKGRlY2lzaW9uLCBub3cgPSBuZXcgRGF0ZSgpKSB7XG4gICAgaWYgKGRlY2lzaW9uLnN0YXR1cyAhPT0gJ3JlYWR5JyB8fCAhaXNvRGF0ZShkZWNpc2lvbi5kdWVEYXRlKSB8fCAhL15bQS1aYS16MC05Xy1dezEsMTAwfSQvLnRlc3QoZGVjaXNpb24uaWQpKSB7XG4gICAgICB0aHJvdyBuZXcgRXJyb3IoJ0EgY29uZmlybWVkIHJlcXVlc3QgaXMgcmVxdWlyZWQgdG8gZXhwb3J0IGEgcmVtaW5kZXIuJyk7XG4gICAgfVxuICAgIGNvbnN0IHN0YW1wID0gbm93LnRvSVNPU3RyaW5nKCkucmVwbGFjZSgvWy06XS9nLCAnJykucmVwbGFjZSgvXFwuXFxkezN9LywgJycpO1xuICAgIGNvbnN0IGRheSA9IGRlY2lzaW9uLmR1ZURhdGUucmVwbGFjZSgvLS9nLCAnJyk7XG4gICAgY29uc3QgZW5kID0gbmV4dERhdGUoZGVjaXNpb24uZHVlRGF0ZSkucmVwbGFjZSgvLS9nLCAnJyk7XG4gICAgLy8gRm9sZCBsb25nIGNvbnRlbnQgbGluZXMgYXQgNzUgb2N0ZXRzLiBFdmVyeSBnZW5lcmF0ZWQgbGluZSBpcyBBU0NJSS5cbiAgICBjb25zdCBsaW5lcyA9IFsnQkVHSU46VkNBTEVOREFSJywgJ1ZFUlNJT046Mi4wJywgJ1BST0RJRDotLy9JbnRha2UgRm9sbG93LXVwLy9FTicsICdDQUxTQ0FMRTpHUkVHT1JJQU4nLFxuICAgICAgJ0JFR0lOOlZFVkVOVCcsICdVSUQ6JyArIGRlY2lzaW9uLmlkICsgJ0BpbnRha2UuZXhhbXBsZScsICdEVFNUQU1QOicgKyBzdGFtcCwgJ0RUU1RBUlQ7VkFMVUU9REFURTonICsgZGF5LFxuICAgICAgJ0RURU5EO1ZBTFVFPURBVEU6JyArIGVuZCwgJ1NVTU1BUlk6RG9jdW1lbnQgcmV2aWV3IGZvbGxvdy11cCcsICdCRUdJTjpWQUxBUk0nLCAnQUNUSU9OOkRJU1BMQVknLFxuICAgICAgJ0RFU0NSSVBUSU9OOkRvY3VtZW50IHJldmlldyBmb2xsb3ctdXAnLCAnVFJJR0dFUjpQVDBNJywgJ0VORDpWQUxBUk0nLCAnRU5EOlZFVkVOVCcsICdFTkQ6VkNBTEVOREFSJ107XG4gICAgcmV0dXJuIGxpbmVzLm1hcChsaW5lID0+IGxpbmUubGVuZ3RoIDw9IDc1ID8gbGluZSA6IGxpbmUuc2xpY2UoMCwgNzUpICsgJ1xcclxcbiAnICsgbGluZS5zbGljZSg3NSkpLmpvaW4oJ1xcclxcbicpICsgJ1xcclxcbic7XG4gIH1cblxuICByZXR1cm4geyBpc29EYXRlLCByb3V0ZSwgY2FsZW5kYXJGaWxlIH07XG59KSgpO1xucmV0dXJuICRpbnB1dC5hbGwoKS5tYXAoKGl0ZW0sIGluZGV4KSA9PiAoeyBqc29uOiBJbnRha2Uucm91dGUoaXRlbS5qc29uKSwgcGFpcmVkSXRlbTogeyBpdGVtOiBpbmRleCB9IH0pKTsiCiAgICAgIH0KICAgIH0KICBdLAogICJjb25uZWN0aW9ucyI6IHsKICAgICJSdW4gc2FtcGxlcyI6IHsKICAgICAgIm1haW4iOiBbCiAgICAgICAgWwogICAgICAgICAgewogICAgICAgICAgICAibm9kZSI6ICJMb2FkIGZpY3Rpb25hbCByZXF1ZXN0cyIsCiAgICAgICAgICAgICJ0eXBlIjogIm1haW4iLAogICAgICAgICAgICAiaW5kZXgiOiAwCiAgICAgICAgICB9CiAgICAgICAgXQogICAgICBdCiAgICB9LAogICAgIkxvYWQgZmljdGlvbmFsIHJlcXVlc3RzIjogewogICAgICAibWFpbiI6IFsKICAgICAgICBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJub2RlIjogIkV2YWx1YXRlIGZvbGxvdy11cCIsCiAgICAgICAgICAgICJ0eXBlIjogIm1haW4iLAogICAgICAgICAgICAiaW5kZXgiOiAwCiAgICAgICAgICB9CiAgICAgICAgXQogICAgICBdCiAgICB9CiAgfQp9Cg==" download="demo.json">Download workflow JSON ↓</a></div></nav>
+    <header><h1>Document intake</h1><p>Route a review email, see which desk the model suggests, and confirm when a reminder belongs on the calendar.</p></header>
     <div class="workspace">
       <section aria-labelledby="input-heading">
         <h2 id="input-heading">Intake email</h2>
         <label for="example">Sample request</label>
-        <select id="example"><option value="0">Explicit follow-up date</option><option value="1">Unclear follow-up date</option><option value="2">Missing attachment</option></select>
-        <div class="message-head"><strong id="subject"></strong><span id="received"></span></div>
+        <select id="example"><option value="0">Explicit follow-up date</option><option value="1">Unclear follow-up date</option><option value="2">Missing attachment</option><option value="3">Founder pitch deck</option></select>
+        <div class="message-head"><label for="subject">Subject</label><input id="subject" type="text"><span id="received"></span></div>
         <label for="message">Message</label><textarea id="message" rows="4" spellcheck="false"></textarea>
         <label class="check"><input id="attached" type="checkbox"> Include sample-draft.txt</label>
         <button class="primary" id="run" type="button">Run workflow</button>
@@ -62,19 +68,85 @@ footer{font-size:.86rem;margin-top:16px;color:var(--muted)}
       <section class="result" aria-labelledby="output-heading">
         <h2 id="output-heading">Routing decision</h2>
         <div role="status" aria-live="polite"><div id="status" class="status"></div><p id="reason"></p></div>
-        <dl><div><dt>Request</dt><dd id="request-id"></dd></div><div><dt>Assigned to</dt><dd id="owner"></dd></div><div><dt>Follow-up</dt><dd id="due"></dd></div></dl>
+        <dl><div><dt>Request</dt><dd id="request-id"></dd></div><div><dt>Assigned to</dt><dd id="owner"></dd></div><div><dt>Suggested desk</dt><dd><span id="desk"></span><small id="evidence"></small></dd></div><div><dt>Follow-up</dt><dd id="due"></dd></div></dl>
         <div id="review" hidden>
           <label for="confirmed">Reviewer-confirmed date</label>
           <div class="approval"><input id="confirmed" type="date"><button id="approve" type="button">Confirm date</button></div>
         </div>
         <button class="primary" id="download" type="button" hidden>Download calendar reminder ↓</button>
+        <div class="ticket"><h3>GitHub Issues preview</h3><p id="ticket" aria-live="polite"></p></div>
       </section>
     </div>
-    <footer>Runs locally with fictional data. The optional Google Workspace integration files attachments in Drive and writes approved reminders to Calendar.</footer>
+    <footer>Fictional inputs run in this browser. The connected workflow files documents in Drive, writes confirmed reminders to Calendar, and tracks exceptions in GitHub Issues.</footer>
   </main>
+<script>
+/* Each training row is an invented subject line. This file also runs inside n8n. */
+const DeskModel = (() => {
+  const training = {
+    Investment: [
+      'Founder pitch deck for seed round', 'Investor update with traction metrics',
+      'Diligence memo on founder and market', 'Seed financing pitch and cap table',
+      'Portfolio company quarterly investor update', 'Market sizing and competitor diligence',
+      'Startup fundraising round and runway', 'Founder introduction and product deck',
+      'Investment memo on revenue traction', 'Pitch deck for portfolio discussion',
+      'Cap table and seed ownership', 'Fundraising pipeline and investment thesis',
+    ],
+    Legal: [
+      'Counsel review of contract redline', 'NDA signature and confidentiality terms',
+      'Indemnity clause in service agreement', 'Legal review of amendment language',
+      'Counsel comments on liability clause', 'Contract signature on updated NDA',
+      'Discovery request and litigation deadline', 'Court filing and opposing counsel',
+      'Redline of confidentiality agreement', 'Contract amendment and liability carveout',
+      'Counsel review of litigation filing', 'Legal memo about indemnity terms',
+    ],
+    Operations: [
+      'Vendor invoice and purchase order', 'Employee onboarding checklist and training',
+      'Reimbursement receipt for travel expense', 'Supplier invoice for payment processing',
+      'Facilities maintenance and equipment inventory', 'Team scheduling and onboarding calendar',
+      'Vendor renewal and procurement budget', 'Travel receipt and reimbursement approval',
+      'Payroll reconciliation and timesheet correction', 'Purchase order for office equipment',
+      'Supplier onboarding and vendor checklist', 'Inventory count and facilities maintenance',
+    ],
+  };
+  const stop = new Set('a an and are as at attached by check document draft for from in is it of on our please request review the this to up with your follow'.split(' '));
+  const tokenize = text => (String(text || '').toLowerCase().match(/[a-z]+/g) || []).filter(word => !stop.has(word));
+  const labels = Object.keys(training);
+  const counts = {}, totals = {}, vocabulary = new Set();
+  for (const label of labels) {
+    counts[label] = new Map();
+    totals[label] = 0;
+    for (const phrase of training[label]) {
+      for (const token of tokenize(phrase)) {
+        vocabulary.add(token);
+        counts[label].set(token, (counts[label].get(token) || 0) + 1);
+        totals[label]++;
+      }
+    }
+  }
+  function classify(subject, body) {
+    const tokens = tokenize(String(subject || '') + ' ' + String(body || '')).filter(t => vocabulary.has(t));
+    const unknown = { desk: null, evidence: [] };
+    if (!tokens.length) return unknown;
+    const scores = labels.map(label => {
+      const denominator = totals[label] + vocabulary.size;
+      const score = tokens.reduce((sum, word) => sum + Math.log(((counts[label].get(word) || 0) + 1) / denominator), 0);
+      return { label, score };
+    }).sort((a, b) => b.score - a.score);
+    const winner = scores[0].label;
+    const evidence = [...new Set(tokens)].filter(word => counts[winner].has(word) &&
+      labels.every(label => label === winner || !counts[label].has(word)));
+    if (evidence.length < 2 || scores[0].score - scores[1].score < Math.log(3)) return unknown;
+    return { desk: winner, evidence: evidence.slice(0, 3) };
+  }
+  return { classify, training };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = DeskModel;
+
+</script>
 <script>
 /* This file is also embedded in the two n8n Code nodes by scripts/workflows.cjs. */
 const Intake = (() => {
+  const model = typeof DeskModel !== 'undefined' ? DeskModel : require('./desk-model.js');
   const months = 'January February March April May June July August September October November December'.split(' ');
   const owner = 'Document reviewer';
 
@@ -115,16 +187,17 @@ const Intake = (() => {
     if (!request || typeof request.id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(request.id)) {
       throw new Error('A stable request ID is required.');
     }
-    const base = { id: request.id, owner, dueDate: null };
-    const hold = reason => ({ ...base, status: 'needs_review', reason });
-    if (!Array.isArray(request.attachments) || !request.attachments.length) return hold('Add the review document.');
-    if (typeof request.body !== 'string') return hold('Confirm a follow-up date.');
-    if (!isoDate(request.receivedDate)) return hold('Check the received date.');
+    const base = { id: request.id, owner, dueDate: null, ...model.classify(request.subject, request.body) };
+    const hold = (reasonCode, reason) => ({ ...base, status: 'needs_review', reasonCode, reason });
+    if (!Array.isArray(request.attachments) || !request.attachments.length) return hold('missing_document', 'Add the review document.');
+    if (typeof request.body !== 'string') return hold('confirm_date', 'Confirm a follow-up date.');
+    if (!isoDate(request.receivedDate)) return hold('invalid_received_date', 'Check the received date.');
     const approved = request.confirmedDate != null && request.confirmedDate !== '';
     const dueDate = approved ? isoDate(request.confirmedDate) : requestedDate(request.body);
-    if (!dueDate) return hold(approved ? 'Enter a valid confirmed date in YYYY-MM-DD format.' : 'Confirm a single, explicit follow-up date.');
-    if (dueDate < request.receivedDate) return hold('The follow-up precedes the request. Confirm a later date.');
-    return { ...base, status: 'ready', dueDate, reason: approved ? 'Date confirmed by a reviewer.' : 'Explicit date in the request.' };
+    if (!dueDate) return hold('confirm_date', approved ? 'Enter a valid confirmed date in YYYY-MM-DD format.' : 'Confirm a single, explicit follow-up date.');
+    if (dueDate < request.receivedDate) return hold('past_date', 'The follow-up precedes the request. Confirm a later date.');
+    return { ...base, status: 'ready', dueDate, reasonCode: approved ? 'approved' : 'explicit_date',
+      reason: approved ? 'Date confirmed by a reviewer.' : 'Explicit date in the request.' };
   }
 
   function nextDate(value) {
@@ -154,6 +227,48 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Intake;
 
 </script>
 <script>
+/* The browser demo, Google Apps Script, and the evaluation use this same policy. */
+const ReviewIssue = (() => {
+  const reasons = {
+    missing_document: 'Request the missing document.',
+    invalid_received_date: 'Verify the date of receipt.',
+    confirm_date: 'Confirm one follow-up date with the sender.',
+    past_date: 'Verify the requested date against the date of receipt.',
+  };
+  function marker(key) {
+    if (typeof key !== 'string' || !/^[a-z0-9_-]{4,64}$/.test(key)) throw new Error('Invalid review key.');
+    return '<!-- intake-review:' + key + ' -->';
+  }
+  function matches(issue, key) {
+    return Boolean(issue && !issue.pull_request && String(issue.body || '').split('\n').includes(marker(key)));
+  }
+  function plan(key, decision, existing) {
+    const tag = marker(key);
+    if (!decision || !['ready', 'needs_review'].includes(decision.status)) throw new Error('Invalid review decision.');
+    if (existing && (!matches(existing, key) || !Number.isSafeInteger(existing.number) || existing.number <= 0 ||
+        !['open', 'closed'].includes(existing.state))) throw new Error('Issue identity mismatch. Inspect the queue.');
+    if (decision.status === 'ready') {
+      return existing && existing.state === 'open'
+        ? { operation: 'update', number: existing.number, payload: { state: 'closed', state_reason: 'completed' } }
+        : { operation: 'none' };
+    }
+    if (existing) return existing.state === 'closed'
+      ? { operation: 'update', number: existing.number, payload: { state: 'open', state_reason: 'reopened' } }
+      : { operation: 'none' };
+    const desk = ['Investment', 'Legal', 'Operations'].includes(decision.desk) ? decision.desk : 'General review';
+    const reason = reasons[decision.reasonCode] || 'Review the original request.';
+    return { operation: 'create', payload: {
+      title: 'Intake review · ' + key,
+      body: [tag, 'Review desk: ' + desk, 'Next action: ' + reason, '',
+        'The intake queue holds the original request and approval record.'].join('\n'),
+    } };
+  }
+  return { marker, matches, plan };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = ReviewIssue;
+
+</script>
+<script>
 const exampleRequests = [
   { id: 'REQ-101', subject: 'Draft review with a date', receivedDate: '2027-03-01',
     body: 'Please review the attached draft and follow up on March 12, 2027.', attachments: ['sample-draft.txt'] },
@@ -161,6 +276,8 @@ const exampleRequests = [
     body: 'Please review the attached draft sometime next week.', attachments: ['sample-draft.txt'] },
   { id: 'REQ-103', subject: 'Draft missing from the email', receivedDate: '2027-03-01',
     body: 'Follow-up: 2027-03-12', attachments: [] },
+  { id: 'REQ-104', subject: 'Founder pitch deck for a seed round', receivedDate: '2027-03-01',
+    body: 'Can we discuss the attached deck sometime next week?', attachments: ['sample-draft.txt'] },
 ];
 if (typeof module !== 'undefined' && module.exports) module.exports = exampleRequests;
 
@@ -169,8 +286,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = exampleReq
 'use strict';
 const field = id => document.getElementById(id);
 let currentDecision;
+let currentIssue;
 function requestFromForm(confirmedDate) {
-  return { ...exampleRequests[Number(field('example').value)], body: field('message').value,
+  return { ...exampleRequests[Number(field('example').value)], subject: field('subject').value, body: field('message').value,
     attachments: field('attached').checked ? ['sample-draft.txt'] : [], confirmedDate };
 }
 function show(confirmedDate) {
@@ -182,6 +300,14 @@ function show(confirmedDate) {
   field('reason').textContent = currentDecision.reason;
   field('request-id').textContent = input.id;
   field('owner').textContent = currentDecision.owner;
+  field('desk').textContent = currentDecision.desk || 'Choose manually';
+  field('evidence').textContent = currentDecision.evidence.length ? currentDecision.evidence.join(' · ') : '';
+  const issuePlan = ReviewIssue.plan(input.id.toLowerCase(), currentDecision, currentIssue);
+  if (issuePlan.operation === 'create') currentIssue = { ...issuePlan.payload, state: 'open', number: 1 };
+  if (issuePlan.operation === 'update') currentIssue.state = issuePlan.payload.state;
+  field('ticket').textContent = currentIssue
+    ? (currentIssue.state === 'open' ? 'Ticket #1 is open. The request needs a reviewer.' : 'Ticket #1 is closed. The confirmed follow-up is ready.')
+    : 'No ticket needed for this request.';
   field('due').textContent = currentDecision.dueDate || 'Awaiting confirmation';
   field('download').hidden = !ready;
   field('review').hidden = ready || !input.attachments.length;
@@ -190,7 +316,8 @@ function show(confirmedDate) {
 }
 function choose() {
   const input = exampleRequests[Number(field('example').value)];
-  field('subject').textContent = input.subject;
+  currentIssue = null;
+  field('subject').value = input.subject;
   field('received').textContent = 'Received ' + input.receivedDate;
   field('message').value = input.body;
   field('attached').checked = Boolean(input.attachments.length);
@@ -203,11 +330,15 @@ function invalidate() {
   field('status').classList.remove('hold');
   field('reason').textContent = 'Run the edited request to update the decision.';
   field('due').textContent = 'Pending';
+  field('desk').textContent = 'Pending';
+  field('evidence').textContent = '';
+  field('ticket').textContent = 'Run the edited request to update the ticket.';
   field('review').hidden = field('download').hidden = true;
   field('confirmed').value = '';
 }
 field('example').addEventListener('change', choose);
 field('message').addEventListener('input', invalidate);
+field('subject').addEventListener('input', invalidate);
 field('attached').addEventListener('change', invalidate);
 field('confirmed').addEventListener('input', () => { field('approve').disabled = !field('confirmed').value; });
 field('run').addEventListener('click', () => { field('confirmed').value = ''; show(); });
@@ -225,6 +356,7 @@ field('download').addEventListener('click', () => {
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+if (location.hash === '#founder') field('example').value = '3';
 choose();
 
 </script>

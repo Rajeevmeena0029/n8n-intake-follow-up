@@ -1,7 +1,7 @@
 // Bound Google Sheets script. The n8n webhook makes the routing decision.
 const QUEUE_NAME = 'Intake queue';
-const HEADERS = ['Gmail ID', 'Subject', 'Owner', 'State', 'Reason', 'Follow-up', 'Reviewer date', 'Reserved Drive IDs', 'Calendar event ID'];
-const COL = { id: 1, state: 4, reason: 5, confirmation: 7, files: 8, event: 9 };
+const HEADERS = ['Gmail ID', 'Subject', 'Owner', 'State', 'Reason', 'Follow-up', 'Reviewer date', 'Reserved Drive IDs', 'Calendar event ID', 'GitHub issue ledger', 'Suggested desk'];
+const COL = { id: 1, state: 4, reason: 5, confirmation: 7, files: 8, event: 9, issue: 10, desk: 11 };
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Document intake')
@@ -11,10 +11,14 @@ function onOpen() {
 function setupQueue() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = book.getSheetByName(QUEUE_NAME) || book.insertSheet(QUEUE_NAME);
-  if (sheet.getLastRow() && sheet.getRange(1, 1, 1, HEADERS.length).getDisplayValues()[0].join('|') !== HEADERS.join('|')) {
-    throw new Error('Choose an empty spreadsheet or rename the existing Intake queue sheet.');
+  if (sheet.getLastRow()) {
+    const actual = sheet.getRange(1, 1, 1, HEADERS.length).getDisplayValues()[0];
+    const current = actual.every((heading, i) => heading === HEADERS[i]);
+    const previous = actual.slice(0, 9).every((heading, i) => heading === HEADERS[i]) &&
+      sheet.getRange(1, 10, sheet.getLastRow(), 2).isBlank();
+    if (!current && !previous) throw new Error('Choose an empty spreadsheet or inspect the Intake queue headings.');
   }
-  sheet.getRange('A:I').setNumberFormat('@');
+  sheet.getRange('A:K').setNumberFormat('@');
   sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   sheet.setFrozenRows(1);
   PropertiesService.getScriptProperties().setProperty('QUEUE_BOOK_ID', book.getId());
@@ -26,6 +30,8 @@ function config_() {
     if (!cfg[key]) throw new Error('Set the script property ' + key + ' or run Set up queue.');
   }
   if (!/^https:\/\//i.test(cfg.N8N_WEBHOOK_URL)) throw new Error('Configure an HTTPS production webhook URL.');
+  if (Boolean(cfg.GITHUB_REPO) !== Boolean(cfg.GITHUB_TOKEN)) throw new Error('Set both GitHub script properties.');
+  if (cfg.GITHUB_REPO && !/^[\w-]+\/[\w.-]+$/.test(cfg.GITHUB_REPO)) throw new Error('Use owner/repository for GITHUB_REPO.');
   return cfg;
 }
 function labelIds_() {
@@ -115,7 +121,7 @@ function getMessage_(id) {
     attachments };
 }
 function decision_(message, confirmation, cfg) {
-  const payload = { id: message.id, body: message.body, receivedDate: message.receivedDate,
+  const payload = { id: message.id, subject: message.subject, body: message.body, receivedDate: message.receivedDate,
     attachments: message.attachments.map((_, i) => 'document-' + (i + 1)), confirmedDate: confirmation || null };
   const response = UrlFetchApp.fetch(cfg.N8N_WEBHOOK_URL, { method: 'post', contentType: 'application/json',
     headers: { 'X-Intake-Key': cfg.INTAKE_KEY }, payload: JSON.stringify(payload), followRedirects: false, muteHttpExceptions: true });
@@ -174,6 +180,7 @@ function applyDecision_(message, result, io) {
   if (ids.length !== message.attachments.length) throw new Error('Attachment count changed. Review the queue record.');
   message.attachments.forEach((file, i) => io.file(file, ids[i]));
   const eventId = result.status === 'ready' ? io.remind(result.dueDate) : '';
+  if (io.syncIssue) io.syncIssue(result);
   io.label(result.status);
   io.finish(result, eventId);
 }
@@ -198,7 +205,23 @@ function processMessage_(sheet, cfg, labels, id) {
         return ids;
       },
       file(file, fileId) { ensureFile_(file, fileId, cfg.DRIVE_FOLDER_ID, id); },
-      remind(date) { return event_(message, date, cfg); },
+      remind(date) {
+        const eventId = event_(message, date, cfg);
+        // A later issue or label write can fail after Calendar has accepted the event.
+        sheet.getRange(row, COL.event).setValue(eventId);
+        SpreadsheetApp.flush();
+        return eventId;
+      },
+      syncIssue(verdict) {
+        const cell = sheet.getRange(row, COL.issue);
+        if (!cfg.GITHUB_REPO) {
+          if (cell.getDisplayValue()) throw new Error('Restore the configured GitHub repository to finish this tracked request.');
+          return;
+        }
+        const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, cfg.QUEUE_BOOK_ID + '/' + id, Utilities.Charset.UTF_8);
+        const key = digest.slice(0, 12).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
+        syncGitHubReview_(key, verdict, cfg, cell);
+      },
       label(status) {
         const done = status === 'ready';
         Gmail.Users.Messages.modify({ addLabelIds: [done ? labels.done : labels.review],
@@ -208,6 +231,7 @@ function processMessage_(sheet, cfg, labels, id) {
         sheet.getRange(row, 3, 1, 4).setValues([[safeCell_(cfg.REVIEW_OWNER || verdict.owner), verdict.status === 'ready' ? 'Scheduled' : 'Needs review',
           safeCell_(verdict.reason), verdict.dueDate || '']]);
         sheet.getRange(row, COL.event).setValue(eventId);
+        sheet.getRange(row, COL.desk).setValue(safeCell_(verdict.desk || 'Choose manually'));
         SpreadsheetApp.flush();
       }
     });
@@ -215,4 +239,58 @@ function processMessage_(sheet, cfg, labels, id) {
     sheet.getRange(row, COL.state, 1, 2).setValues([['Retry', safeCell_(error.message)]]);
     throw error;
   }
+}
+
+function githubApi_(cfg, method, endpoint, payload) {
+  const options = { method, headers: { Authorization: 'Bearer ' + cfg.GITHUB_TOKEN,
+    Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    muteHttpExceptions: true, followRedirects: false };
+  if (payload) { options.contentType = 'application/json'; options.payload = JSON.stringify(payload); }
+  const response = UrlFetchApp.fetch('https://api.github.com/repos/' + cfg.GITHUB_REPO + endpoint, options);
+  const code = response.getResponseCode();
+  if (code < 200 || code > 299) {
+    const error = new Error('GitHub returned HTTP ' + code + '. Inspect the review issue ledger.');
+    error.httpStatus = code;
+    throw error;
+  }
+  return JSON.parse(response.getContentText());
+}
+
+function syncGitHubReview_(key, verdict, cfg, cell) {
+  const repo = cfg.GITHUB_REPO;
+  const mark = value => { cell.setValue(value); SpreadsheetApp.flush(); };
+  const ledger = cell.getDisplayValue();
+  let existing;
+  if (ledger) {
+    const [recordedRepo, record, extra] = ledger.split('#');
+    if (extra || recordedRepo !== repo) throw new Error('The recorded GitHub repository differs from the configured target.');
+    if (record === 'pending') {
+      // An earlier POST may have succeeded even when its response was lost.
+      for (let page = 1; page <= 5 && !existing; page++) {
+        const items = githubApi_(cfg, 'get', '/issues?state=all&sort=created&direction=desc&per_page=100&page=' + page);
+        existing = items.find(issue => ReviewIssue.matches(issue, key));
+        if (items.length < 100) break;
+      }
+      if (!existing) throw new Error('Uncertain GitHub create for ' + key + '. Inspect the repository before clearing the pending ledger.');
+      mark(repo + '#' + existing.number);
+    } else {
+      if (!/^[1-9]\d*$/.test(record)) throw new Error('Invalid issue number in the ledger.');
+      existing = githubApi_(cfg, 'get', '/issues/' + record);
+    }
+  }
+  const plan = ReviewIssue.plan(key, verdict, existing);
+  if (plan.operation === 'none') return existing || null;
+  if (plan.operation === 'update') return githubApi_(cfg, 'patch', '/issues/' + plan.number, plan.payload);
+  mark(repo + '#pending');
+  let created;
+  try { created = githubApi_(cfg, 'post', '/issues', plan.payload); }
+  catch (error) {
+    if ([400, 401, 403, 404, 410, 422].includes(error.httpStatus)) mark('');
+    throw error;
+  }
+  if (!ReviewIssue.matches(created, key) || !Number.isSafeInteger(created.number) || created.number <= 0) {
+    throw new Error('Unexpected GitHub create response. Inspect the pending ledger.');
+  }
+  mark(repo + '#' + created.number);
+  return created;
 }

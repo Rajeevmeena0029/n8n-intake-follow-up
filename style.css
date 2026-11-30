@@ -4,6 +4,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Inter",Ari
 main{width:min(1040px,100%);margin:auto;padding:28px 38px 38px}
 nav{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:17px;font-size:.92rem}
 nav span{font-weight:650}
+nav,.nav-actions{flex-wrap:wrap}.nav-actions{display:flex;align-items:center;gap:6px 16px}
 a{color:var(--deep);text-underline-offset:4px}
 header{padding:34px 0 26px}
 h1{font:normal clamp(2.8rem,7vw,4.9rem)/1 "STIX Two Text",Georgia,serif;letter-spacing:-.055em;margin:0 0 13px}
@@ -18,6 +19,11 @@ textarea{resize:vertical;min-height:98px}
 .message-head{margin:17px 0 12px}
 .message-head strong,.message-head span{display:block}
 .message-head span{color:var(--muted);font-size:.83rem}
+.message-head input{width:100%;font:inherit;color:var(--ink);border:1px solid #97a79e;border-radius:6px;padding:8px 11px}
+.message-head span{margin-top:4px}
+#evidence{display:block;color:var(--muted);font-size:.8rem;font-weight:400}
+.ticket{margin-top:20px;border-top:1px solid #bfccc1;padding-top:13px}
+.ticket h3{margin:0 0 4px;font-size:.9rem}.ticket p{margin:0;color:var(--muted);font-size:.9rem}
 .check{display:flex;align-items:center;gap:7px;font-weight:400;margin:8px 0 19px}
 input[type=checkbox]{accent-color:var(--deep);width:16px;height:16px}
 button{font:600 .91rem/1.3 "Inter",Arial,sans-serif;border:1px solid var(--deep);border-radius:6px;color:var(--deep);background:white;padding:11px 14px;cursor:pointer}

@@ -1,10 +1,12 @@
 {
   "name": "n8n-intake-follow-up",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Document intake routing with an n8n workflow, reviewer demo and optional Google Workspace integration.",
   "scripts": {
-    "test": "node scripts/workflows.cjs --check && node scripts/standalone.cjs --check docs/Intake_Follow_Up_Demo.html && node --test test/*.test.cjs",
+    "test": "node scripts/workflows.cjs --check && node scripts/standalone.cjs --check docs/Intake_Follow_Up_Demo.html && node scripts/evaluate.cjs --check && node --test test/*.test.cjs",
+    "evaluate": "node scripts/evaluate.cjs",
+    "walkthrough": "node scripts/walkthrough.cjs",
     "demo": "node scripts/demo.cjs",
     "build": "node scripts/workflows.cjs && node scripts/standalone.cjs docs/Intake_Follow_Up_Demo.html"
   },
