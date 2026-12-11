@@ -24,6 +24,10 @@ The public browser demo runs on fictional data. Its ticket and file operations a
 | GitHub Issues | One trackable exception for a held request. The ticket closes after a successful reminder write. A clear request needs no ticket. |
 | Google Calendar | An all-day reminder for a valid explicit or reviewer-confirmed date. The browser can export the same date as an ICS file. |
 
+## Deal Rewind
+
+A provider changes its data terms. Compare the amendment with three existing customer promises, inspect the signed exception and open the one review ticket that needs a deal owner. [Interactive demo](https://rajeevmeena0029.github.io/n8n-intake-follow-up/deal-rewind/) · [Code and setup](deal-rewind/) · [Hinglish playbook](deal-rewind/docs/PLAYBOOK-HI.md)
+
 ## Run or reproduce
 
 Import [workflows/demo.json](workflows/demo.json) in n8n and choose **Execute workflow**. Open **Evaluate follow-up** to inspect all four fictional cases. The Google-connected workflow uses a separate [authenticated webhook](workflows/google-intake.json). [Google Workspace and GitHub setup](google/SETUP.md)

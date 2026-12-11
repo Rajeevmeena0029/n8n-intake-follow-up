@@ -1,0 +1,68 @@
+name: Deal Rewind verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'deal-rewind/**'
+      - '.github/workflows/deal-rewind.yml'
+  pull_request:
+    paths:
+      - 'deal-rewind/**'
+      - '.github/workflows/deal-rewind.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: deal-rewind
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test review decisions, evidence and ticket persistence
+        run: python3 -m unittest discover -s tests -v
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check web/app.js
+          node --check web/queue.js
+          node --test tests/n8n-adapters.cjs
+      - name: Verify the shareable demo with and without consent
+        run: |
+          preview="$RUNNER_TEMP/preview-check.html"
+          cp index.html "$preview"
+          cat >> "$preview" <<'HTML'
+          <script>
+          window.addEventListener('load', () => {
+            const toggle = document.getElementById('scenario-toggle');
+            const owners = () => [...document.querySelectorAll('#ticket-list summary .customer-name')]
+              .map(node => node.textContent).sort().join(',');
+            const outcomes = [owners()];
+            if (toggle.hidden || toggle.disabled) return;
+            toggle.click();
+            outcomes.push(owners());
+            toggle.click();
+            outcomes.push(owners());
+            document.body.dataset.ciOutcomes = outcomes.join('|');
+          });
+          </script>
+          HTML
+          google-chrome --headless --disable-gpu --user-data-dir="$RUNNER_TEMP/deal-rewind-chrome" \
+            --dump-dom "file://$preview" > "$RUNNER_TEMP/rendered.html"
+          grep -Fq 'data-ci-outcomes="Beacon Retail|Beacon Retail,Cedar Labs|Beacon Retail"' "$RUNNER_TEMP/rendered.html"
+      - name: Install the n8n version used by the demo
+        run: npm install --global --no-audit --no-fund n8n@2.25.7
+      - name: Run the n8n workflow and retry an amendment upload
+        run: bash tests/n8n-smoke.sh

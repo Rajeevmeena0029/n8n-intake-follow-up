@@ -1,0 +1,269 @@
+{
+  "id": "DRw7H4m2Ac9Jf1Qs",
+  "name": "Deal Rewind – provider amendment review",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "nodes": [
+    {
+      "id": "a24c16e8-e203-47c3-a286-000000000001",
+      "name": "Run sample",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a24c16e8-e203-47c3-a286-000000000002",
+      "name": "Receive amendment",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "deal-rewind",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "webhookId": "a24c16e8-e203-47c3-a286-000000000020"
+    },
+    {
+      "id": "a24c16e8-e203-47c3-a286-000000000003",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "a24c16e8-e203-47c3-a286-000000000004",
+      "name": "Read request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Change this address if the review service runs on a different private host.\nconst serviceUrl = 'http://127.0.0.1:8765';\nconst incoming = $input.all();\nif (incoming.length !== 1) throw new Error('Submit one case per execution.');\nconst item = incoming[0];\nconst outer = item.json;\nconst fromWebhook = Object.hasOwn(outer, 'body');\nconst form = fromWebhook ? outer.body : outer;\nif (!form || typeof form !== 'object' || Array.isArray(form)) {\n  throw new Error('Expected a JSON object or multipart form.');\n}\nconst mode = form.mode ?? 'offline';\nif (!['offline', 'ai'].includes(mode)) throw new Error('Select offline or ai mode.');\nlet caseFile = null;\nif (Object.hasOwn(form, 'case')) {\n  caseFile = typeof form.case === 'string' ? JSON.parse(form.case) : form.case;\n  if (!caseFile || typeof caseFile !== 'object' || Array.isArray(caseFile)) {\n    throw new Error('case must be a complete case object.');\n  }\n}\nconst files = Object.keys(item.binary ?? {});\nlet amendment = null;\nif (files.length) {\n  if (files.length !== 1 || files[0] !== 'amendment') {\n    throw new Error('Upload one UTF-8 .txt file in the amendment field.');\n  }\n  const filename = item.binary.amendment.fileName ?? '';\n  if (!/\\.txt$/i.test(filename)) throw new Error('Use a UTF-8 .txt amendment.');\n  const bytes = await this.helpers.getBinaryDataBuffer(0, 'amendment');\n  if (bytes.length > 65536) throw new Error('Use a clause excerpt under 64 KiB.');\n  const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes).trim();\n  if (!text || text.includes('\\u0000')) throw new Error('Upload a nonempty plain-text excerpt.');\n  amendment = { id: form.amendment_id ?? filename, text };\n}\nconst demoRequested = form.demo === true || form.demo === 'true';\nconst emptyTrigger = !fromWebhook && Object.keys(form).length === 0;\nif (caseFile === null && !demoRequested && !emptyTrigger) {\n  throw new Error('Supply case, or set demo=true to use the fictional A/B/C file.');\n}\nreturn [{ json: { serviceUrl, mode, caseFile, amendment, needsSample: caseFile === null } }];"
+      }
+    },
+    {
+      "id": "a24c16e8-e203-47c3-a286-000000000005",
+      "name": "Use sample dossier?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        470,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a24c16e8-e203-47c3-a286-000000000030",
+              "leftValue": "={{ $json.needsSample }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a24c16e8-e203-47c3-a286-000000000006",
+      "name": "Load fictional dossier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        710,
+        -120
+      ],
+      "parameters": {
+        "url": "={{ $json.serviceUrl + '/api/sample' }}",
+        "options": {
+          "timeout": 180000
+        }
+      }
+    },
+    {
+      "id": "a24c16e8-e203-47c3-a286-000000000007",
+      "name": "Prepare dossier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const request = $('Read request').first().json;\nconst caseFile = request.needsSample ? $input.first().json : request.caseFile;\nconst dossier = request.amendment ? { ...caseFile, amendment: request.amendment } : caseFile;\nreturn [{ json: { case: dossier, mode: request.mode } }];"
+      }
+    },
+    {
+      "id": "a24c16e8-e203-47c3-a286-000000000008",
+      "name": "Compare terms and promises",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1190,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Read request').first().json.serviceUrl + '/api/analyze' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 180000
+        }
+      }
+    },
+    {
+      "id": "a24c16e8-e203-47c3-a286-000000000009",
+      "name": "Create review tickets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1450,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Read request').first().json.serviceUrl + '/api/tickets' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { analysis_id: $json.analysis_id } }}",
+        "options": {
+          "timeout": 180000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run sample": {
+      "main": [
+        [
+          {
+            "node": "Read request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive amendment": {
+      "main": [
+        [
+          {
+            "node": "Read request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Read request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read request": {
+      "main": [
+        [
+          {
+            "node": "Use sample dossier?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load fictional dossier": {
+      "main": [
+        [
+          {
+            "node": "Prepare dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare dossier": {
+      "main": [
+        [
+          {
+            "node": "Compare terms and promises",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare terms and promises": {
+      "main": [
+        [
+          {
+            "node": "Create review tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use sample dossier?": {
+      "main": [
+        [
+          {
+            "node": "Load fictional dossier",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

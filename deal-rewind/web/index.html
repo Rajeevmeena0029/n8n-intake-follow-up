@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#163b33">
+  <title>Deal Rewind · Amendment impact review</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to review</a>
+<header class="masthead"><div class="wrap mast">
+  <a class="brand" href="#main" aria-label="Deal Rewind home"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>Deal Rewind</a>
+  <nav aria-label="Review sections"><a href="#terms">Terms</a><a href="#decisions">Customer decisions</a><a href="#tickets">Tickets</a></nav>
+  <button class="subtle" id="files-open" type="button" disabled>Case files <span aria-hidden="true">↗</span></button>
+</div></header>
+<main class="wrap" id="main">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-story">
+      <span class="eyebrow hero-kicker">Amendment impact review</span>
+      <h1 id="hero-heading">Who did we promise<br><em>CSV exports</em> to?</h1>
+      <div class="hero-actions">
+        <button class="primary" type="button" id="scenario-toggle" hidden>Remove C’s consent</button>
+        <button class="primary" type="button" id="run" disabled>Run impact review <span aria-hidden="true">→</span></button>
+        <label id="mode-label"><span class="sr">Analysis method</span><select id="mode" disabled><option value="offline">Offline replay</option><option value="ai" disabled>AI extraction</option></select></label>
+      </div>
+    </div>
+    <aside class="scope" aria-labelledby="scope-title"><h2 class="eyebrow" id="scope-title">Review scope</h2>
+      <dl><div><dt>Provider</dt><dd id="provider">—</dd></div><div><dt>Dataset</dt><dd id="dataset">—</dd></div><div><dt>Customer deals</dt><dd id="deal-count">—</dd></div></dl>
+      <span id="case-kind" class="scope-note">Loading case</span>
+    </aside>
+  </section>
+  <p class="feedback" role="status" aria-live="polite" id="feedback">Loading case files…</p>
+  <section class="section" id="terms" aria-labelledby="terms-heading">
+    <div class="section-head"><h2 id="terms-heading">What changed</h2><span class="date" id="effective"></span></div>
+    <div class="terms-grid">
+      <article class="term"><h3 class="eyebrow">Previous terms</h3><blockquote id="old-text">—</blockquote><p class="source" id="old-id"></p></article>
+      <article class="term term-new"><h3 class="eyebrow">Amended terms</h3><blockquote id="new-text">—</blockquote><p class="source" id="new-id"></p></article>
+    </div>
+    <p id="change-summary" class="change-summary" hidden></p>
+  </section>
+  <section class="section" id="decisions" aria-labelledby="decisions-heading">
+    <div class="section-head"><h2 id="decisions-heading">Customer decisions</h2><span class="counts" id="decision-counts"></span></div>
+    <div class="decisions" id="decision-list"></div>
+  </section>
+  <section class="section" id="tickets" aria-labelledby="tickets-heading">
+    <div class="section-head"><h2 id="tickets-heading">Review tickets</h2><button type="button" class="subtle" id="report-download" hidden>Download report <span aria-hidden="true">↓</span></button></div>
+    <div id="ticket-list"></div>
+    <a class="queue-link" href="/queue" id="queue-link">Open review queue <span aria-hidden="true">↗</span></a>
+  </section>
+</main>
+<footer class="wrap"><span class="footer-brand">Deal Rewind</span><span id="footer-context">Contract operations workspace</span></footer>
+<dialog id="files-dialog" aria-labelledby="files-heading"><div class="dialog-inner">
+  <div class="dialog-head"><h2 id="files-heading">Case files</h2><button id="files-close" type="button" class="close" aria-label="Close case files">×</button></div>
+  <div id="case-editor">
+    <label class="field-label" for="amendment-ref">Amendment source reference</label>
+    <input class="ref-input" type="text" id="amendment-ref" maxlength="200">
+    <label class="field-label" for="amendment-editor">Amended provider terms</label>
+    <textarea id="amendment-editor" rows="5" maxlength="24000"></textarea>
+    <div class="file-controls"><label class="upload">Upload amendment (.txt)<input id="amendment-file" type="file" accept=".txt,text/plain"></label><button class="subtle" type="button" id="apply-amendment">Apply amendment</button></div>
+    <hr>
+    <label class="field-label" for="case-file">Replace the whole case</label>
+    <p class="help">Use the sample JSON structure for provider terms, customer clauses and signed consents.</p>
+    <div class="file-controls"><label class="upload">Import case (.json)<input id="case-file" type="file" accept=".json,application/json"></label><button class="text-button" id="load-sample" type="button">Restore sample</button></div>
+  </div>
+  <div id="case-inventory" class="inventory"></div>
+  <button type="button" class="subtle" id="case-download">Download current case ↓</button>
+  <p id="files-status" class="feedback" aria-live="polite" role="status"></p>
+</div></dialog>
+<dialog id="copy-dialog" aria-labelledby="copy-heading"><div class="dialog-inner"><div class="dialog-head"><h2 id="copy-heading">Copy ticket</h2><button class="close" id="copy-close" aria-label="Close copy ticket" type="button">×</button></div><p class="help">Select the text and copy it to your clipboard.</p><textarea readonly id="copy-value" rows="12"></textarea></div></dialog>
+<noscript><p>This review needs JavaScript to display the case and its evidence.</p></noscript>
+<!-- DEAL_REWIND_SNAPSHOT -->
+<script src="./app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "provider_id": "Northline Data",
+  "dataset": "Atlas Signals",
+  "previous_terms": {
+    "id": "NLD-2026 §4.2",
+    "text": "Licensee may provide its customers with raw Atlas Signals records as CSV exports."
+  },
+  "amendment": {
+    "id": "NLD-AM1 §2",
+    "text": "From July 1, 2027, raw exports of Atlas Signals require prior written consent from Northline Data."
+  },
+  "deals": [
+    {
+      "id": "A",
+      "customer": "Arbor Studio",
+      "clause": {
+        "id": "ARB-SOW §3",
+        "text": "Customer receives dashboard charts only. No raw records or CSV files are included."
+      }
+    },
+    {
+      "id": "B",
+      "customer": "Beacon Retail",
+      "clause": {
+        "id": "BCN-MSA §6.1",
+        "text": "We will deliver a weekly CSV export of the underlying Atlas Signals records to Customer."
+      }
+    },
+    {
+      "id": "C",
+      "customer": "Cedar Labs",
+      "clause": {
+        "id": "CDR-SOW §2",
+        "text": "Customer is entitled to download the raw Atlas Signals dataset in CSV format."
+      }
+    }
+  ],
+  "consents": [
+    {
+      "id": "NLD-CONSENT-07 §1",
+      "provider_id": "Northline Data",
+      "customer_id": "C",
+      "dataset": "Atlas Signals",
+      "status": "signed",
+      "signed_on": "2027-06-15",
+      "expires_on": null,
+      "text": "Northline Data grants written consent for Cedar Labs to receive raw CSV exports of Atlas Signals. Signed by Northline Data on 2027-06-15. This consent has no expiration."
+    }
+  ]
+}
