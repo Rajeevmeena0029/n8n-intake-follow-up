@@ -91,12 +91,26 @@ n8n start >"$temp_dir/n8n.log" 2>&1 &
 n8n_pid=$!
 ready "$n8n_url/healthz/readiness" "$n8n_pid"
 webhook="$n8n_url/webhook/deal-rewind"
+combined_webhook="$n8n_url/webhook/intake-follow-up-v1-deal-rewind"
+# Database readiness can precede registration of published workflows. An
+# authentication challenge confirms that each route exists and rejects unsigned calls.
+for target in "$webhook" "$combined_webhook"; do
+  registered=false
+  for _ in {1..30}; do
+    status=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$target")
+    if [[ "$status" == 401 || "$status" == 403 ]]; then registered=true; break; fi
+    sleep 1
+  done
+  if [[ "$registered" != true ]]; then
+    echo "No authenticated webhook registered at $target (last HTTP status $status)." >&2
+    exit 1
+  fi
+done
 for attempt in first replay; do
   curl --silent --show-error --fail --max-time 100 -H "@$temp_dir/header.txt" \
     -F "case=<examples/sample.json" -F "amendment=@$temp_dir/amendment.txt;type=text/plain" \
     -F "amendment_id=<$temp_dir/amendment-id.txt" -F "mode=offline" "$webhook" >"$temp_dir/$attempt.json"
 done
-combined_webhook="$n8n_url/webhook/intake-follow-up-v1-deal-rewind"
 curl --silent --show-error --fail --max-time 100 -H "@$temp_dir/header.txt" \
   -H 'Content-Type: application/json' -d '{"request_type":"deal_rewind","demo":true}' \
   "$combined_webhook" >"$temp_dir/combined-case.json"
